@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doktar installation guide prototype</title>
+<meta name="claude:search" content="Clickable prototype of an in-app, step-by-step IoT device installation guide for the Doktar agriculture app, styled after the Doktar App design system: white screens, black type and buttons, bottom sheets and tinted status chips. Testers add a FieldStation, PestTrap, PhenoCam or FlowMeter with dummy IDs, then walk through power-on, device check, location and signal, physical installation, soil sensor validation or solar voltage steps in one go. A side test panel simulates what the device reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens from the Doktar App style guide (Figma): Satoshi; Main/Content/Border/Additional colours. Figtree is the web fallback for Satoshi. */
+:root{color-scheme:light dark;--page:light-dark(#EEEEEE,#0c0c0c);--bg:light-dark(#FFFFFF,#141414);--card:light-dark(#FFFFFF,#1F1F1F);--ink:light-dark(#000000,#FFFFFF);--g6:light-dark(#545454,#CBCBCB);--g5:light-dark(#757575,#AFAFAF);--g4:#AFAFAF;--line:light-dark(#E6E6E6,#333333);--g50:light-dark(#F6F6F6,#262626);--g100:light-dark(#EEEEEE,#2E2E2E);--btn:light-dark(#000000,#FFFFFF);--btnInk:light-dark(#FFFFFF,#000000);--green:light-dark(#048848,#3DBE7C);--greenBg:light-dark(#E5F3EC,#12301F);--red:light-dark(#E11900,#FF6B57);--redBg:light-dark(#FDE8E5,#3A1611);--orange:light-dark(#ED6E33,#FF9563);--orangeBg:light-dark(#FDEEE6,#3A2214);--yellow:#FFC043;--shadow:0 4px 16px #0000001F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/24px Satoshi,Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,390px) minmax(0,360px);gap:32px;justify-content:center;align-items:start;padding:24px 16px}
+.intro{grid-column:1/-1;max-width:782px;width:100%;margin:0 auto}
+.intro h1{font-size:clamp(26px,4vw,36px);line-height:1.15}
+.intro p{margin:6px 0 0;color:var(--g6);font-size:16px;max-width:70ch}
+.frame{position:relative;height:min(844px,calc(100dvh - 48px));min-height:640px;background:var(--bg);border:1px solid var(--line);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 70px -40px #0006}
+.panelBtn{display:none}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);padding:0;gap:0}.intro{padding:16px;background:var(--bg)}.frame{height:100dvh;min-height:0;border-radius:0;border:0}.panel{position:fixed;inset:auto 0 0 0;max-height:82dvh;border-radius:24px 24px 0 0!important;transform:translateY(105%);transition:transform .25s;z-index:50;overflow:auto;padding-bottom:88px!important;box-shadow:var(--shadow)}.panel.open{transform:none}.panelBtn{display:flex;position:fixed;right:0;top:38%;z-index:60;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--yellow);color:#000;border:0;border-radius:0 12px 12px 0;padding:14px 8px;font-weight:500;font-size:14px;min-width:36px;box-shadow:var(--shadow)}.sbar{display:none!important}}
+</style>
+<div class="wrap">
+  <header class="intro">
+    <h1>Device installation guide — prototype</h1>
+    <p>Add a device to <b>Test NL Test PL</b>, then follow the guide. Use the test panel to simulate what the device reports and try each scenario.</p>
+  </header>
+
+<style>
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 6px;font-weight:600;font-size:15px;flex:none}
+.top{display:flex;align-items:center;gap:8px;padding:8px 16px 12px;flex:none;background:var(--bg)}
+.top h1{font-size:24px;line-height:32px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{display:block;font-size:14px;line-height:20px;color:var(--g6);font-weight:400}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;flex:none;color:var(--ink)}
+.ib.s{background:var(--g100)}
+.content{flex:1;overflow:auto;padding:0 16px 24px}
+.content>.acts{display:grid;gap:8px;margin-top:24px;padding-bottom:8px}
+.p14{font-size:14px;line-height:20px}.g6{color:var(--g6)}.g5{color:var(--g5)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 20px;border-radius:12px;border:0;background:var(--btn);color:var(--btnInk);font-weight:500;font-size:18px;line-height:24px;width:100%}
+.btn.alt{background:var(--g100);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);min-height:48px;font-size:16px}
+.btn.sm{min-height:44px;font-size:16px}
+.btn:disabled{background:var(--g100);color:var(--g4);cursor:not-allowed}
+.pill{border:0;background:var(--g100);border-radius:12px;padding:8px 16px;font-size:16px;font-weight:500;min-height:40px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:500;padding:4px 12px;border-radius:99px;background:var(--g100);color:var(--g6);white-space:nowrap}
+.chip.ok{background:var(--greenBg);color:var(--green)}.chip.warn{background:var(--orangeBg);color:var(--orange)}.chip.bad{background:var(--redBg);color:var(--red)}
+.chip.xs{font-size:12px;line-height:16px;padding:3px 10px}
+.tile{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;flex:none;background:var(--card);color:var(--ink)}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:28px 0 8px}
+.sec h2{font-size:18px;line-height:24px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:20px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--g6)}
+.kv span:last-child{text-align:right;overflow-wrap:anywhere}
+.hr{height:1px;background:var(--line);margin:24px -16px 0}
+</style>
+<style>
+.hero{position:relative;height:200px;margin:0 -16px;flex:none}
+.sat{background:
+  linear-gradient(118deg,transparent 0 46%,#ffffff22 46% 46.6%,transparent 46.6%),
+  linear-gradient(28deg,transparent 0 62%,#00000033 62% 62.8%,transparent 62.8%),
+  conic-gradient(from 20deg at 30% 40%,#4e5a3a,#5d6b44,#6f6a48,#4a5536,#59633f,#4e5a3a);
+  background-color:#4f5a3b}
+.sat::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 58px,#0000001a 58px 60px),repeating-linear-gradient(0deg,#0000 0 46px,#0000001a 46px 48px)}
+.hero .poly{position:absolute;left:38%;top:12%;width:24%;height:80%;background:#f4b9e866;border:2px solid #f7c7ef;border-radius:4px;transform:skewX(-12deg)}
+.hero .bk{position:absolute;left:16px;top:12px;width:36px;height:36px;border-radius:10px;background:#fff;color:#000;display:grid;place-items:center;border:0}
+.hero .som{position:absolute;right:16px;bottom:12px;background:#fff;color:#000;border:0;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:500}
+.ttl{display:flex;align-items:center;gap:8px;margin-top:16px}
+.ttl h1{font-size:24px;line-height:32px;flex:1}
+.ttl .dot{width:8px;height:8px;border-radius:50%;background:#f39ce0;flex:none}
+.addc{width:36px;height:36px;border-radius:50%;background:var(--btn);color:var(--btnInk);border:0;display:grid;place-items:center;font-size:22px;line-height:1}
+.dr{display:flex;align-items:center;gap:12px;padding:12px 0;width:100%;border:0;background:none;text-align:left;border-bottom:1px solid var(--line)}
+.dr:last-child{border-bottom:0}
+.dr .nm{font-size:16px;line-height:20px;font-weight:500}
+.dr .id{font-size:14px;line-height:20px;color:var(--g6)}
+.dr .st{margin-left:auto;font-size:14px;line-height:18px;font-weight:500;text-align:right;max-width:38%}
+.empty{padding:16px;border-radius:12px;background:var(--g50);color:var(--g6);font-size:14px;line-height:20px}
+.mapc{position:relative;height:160px;border-radius:16px;overflow:hidden;margin-top:4px}
+.mapc .halo{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;background:#ffffff26}
+.mapc .pin{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center}
+.mapc .mb{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.dl{display:grid;gap:14px;margin-top:12px;font-size:14px;line-height:20px}
+.dl div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dl div>span:first-child{color:var(--g6)}
+.res{display:grid;gap:8px;margin-top:12px}
+.res div{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--g50);font-size:14px;line-height:20px}
+.res b{font-weight:500;display:block;font-size:14px}
+</style>
+<style>
+.prog{display:flex;gap:4px;padding:0 16px 4px;flex:none}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.prog i.d{background:var(--ink)}.prog i.c{background:var(--yellow)}
+.shd{padding:12px 0 4px}
+.shd small{font-size:14px;color:var(--g6)}
+.shd h2{font-size:28px;line-height:36px}
+.lead{color:var(--g6);margin:8px 0 16px;font-size:16px;line-height:24px}
+.ban{display:flex;gap:12px;padding:16px;border-radius:12px;margin-top:12px;align-items:flex-start;border:1px solid var(--line)}
+.ban b{display:block;font-weight:500;font-size:16px;line-height:20px}
+.ban p{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--g6)}
+.ban svg{flex:none}
+.ban.ok{background:var(--greenBg);border-color:transparent}.ban.ok svg{color:var(--green)}
+.ban.warn{background:var(--orangeBg);border-color:transparent}.ban.warn svg{color:var(--orange)}
+.ban.bad{background:var(--redBg);border-color:transparent}.ban.bad svg{color:var(--red)}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--ink);animation:sp 1s linear infinite;margin:8px auto 12px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.wait{text-align:center;padding:32px 16px}
+.wait b{font-weight:500;font-size:18px}
+.ol{margin:0;padding:0;list-style:none}
+.ol li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500}
+.ol li:last-child{border-bottom:0}
+.ol .n{width:28px;height:28px;border-radius:50%;background:var(--g100);display:grid;place-items:center;font-size:14px;flex:none}
+.task{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:100%;text-align:left;margin-top:8px}
+.task b{display:block;font-weight:500;font-size:16px;line-height:20px}
+.task small{display:block;color:var(--g6);font-size:14px;line-height:20px;margin-top:4px}
+.ck{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--g4);display:grid;place-items:center;flex:none;margin-top:1px}
+.task.on{border-color:var(--ink)}
+.task.on .ck,.fr.sel .ck{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.tips{margin:0 0 4px;padding:12px 16px 12px 34px;border-radius:12px;background:var(--g50);font-size:14px;line-height:20px;color:var(--g6)}
+.tips li+li{margin-top:4px}
+</style>
+<style>
+.gauge{text-align:center;padding:4px 0}
+.gauge .v{font-size:52px;line-height:64px;font-weight:500;font-variant-numeric:tabular-nums}
+.gauge .u{font-size:18px;color:var(--g6);font-weight:500}
+.gauge .lb{font-size:18px;font-weight:500}
+.bars{display:flex;gap:5px;align-items:flex-end;justify-content:center;height:40px;margin:8px 0 4px}
+.bars i{width:12px;border-radius:3px;background:var(--line)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:16px}
+.scale div{padding:6px 2px;border-radius:8px;background:var(--g50);text-align:center;font-size:11px;line-height:14px;color:var(--g6)}
+.scale div b{display:block;font-size:12px;line-height:16px;color:var(--ink);font-weight:500}
+.scale div.cur{background:var(--btn)}.scale div.cur,.scale div.cur b{color:var(--btnInk)}
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--g6);justify-content:center}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.25}}
+.tx{display:flex;align-items:center;gap:8px;padding:12px 0 0;margin-top:16px;border-top:1px solid var(--line);font-size:14px}
+.tx b{margin-left:auto;font-weight:500}
+.probe{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 12px}
+.probe svg{grid-row:1/4;width:56px;height:100%}
+.sr{padding:12px 0;border-bottom:1px solid var(--line)}
+.sr:last-of-type{border-bottom:0}
+.sr .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sr .h b{font-size:16px;font-weight:500}
+.sr .val{font-size:28px;line-height:36px;font-weight:500;font-variant-numeric:tabular-nums}
+.sr .ex{font-size:12px;line-height:16px;color:var(--g6)}
+.sr .why{font-size:14px;line-height:20px;margin-top:4px}
+.blk{margin-top:24px}
+.blk.todo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.bh{display:flex;align-items:center;gap:8px;font-size:18px;line-height:24px;font-weight:500;margin-bottom:10px}
+.blk.todo .bh{font-size:16px;line-height:20px}
+.bh svg{flex:none}.bh .t{margin-left:auto;color:var(--g6);font-weight:400;font-size:12px;line-height:16px}
+.bh .req{margin-left:auto}
+.blk.data{border-top:1px solid var(--line);padding-top:20px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;line-height:20px;background:var(--card)}
+.tl{list-style:none;margin:0;padding:0;counter-reset:s}
+.tl li{position:relative;padding:0 0 18px 34px;font-size:16px;line-height:24px;counter-increment:s}
+.tl li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--g100);display:grid;place-items:center;font-size:12px;font-weight:500}
+.tl li::after{content:"";position:absolute;left:11px;top:28px;bottom:2px;width:2px;border-radius:2px;background:var(--line)}
+.tl li:last-child{padding-bottom:0}.tl li:last-child::after{display:none}
+.confirm{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:0 16px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--g50);font-size:16px;font-weight:500;text-align:left}
+.confirm.on{border-color:var(--ink);background:var(--card)}
+.confirm.on .ck{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.ul{margin:0;padding-left:22px;font-size:14px;line-height:22px}
+.ul li+li{margin-top:2px}
+.trow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:16px}
+.trow:first-of-type{border-top:0}
+.trow b{display:block;font-weight:500;font-size:16px;line-height:22px}
+.trow small{display:block;color:var(--g6);font-size:14px;line-height:20px;margin-top:2px}
+.trow.on .ck{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.hint{font-size:14px;color:var(--g6);text-align:center;margin:0}
+.reqw{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:14px;color:var(--g6)}
+.spin.sm{width:20px;height:20px;border-width:3px;margin:0}
+.sub+.sub{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.sub h3{font-size:14px;line-height:20px;font-weight:500;color:var(--g6);margin:0 0 8px}
+.mapc.sm{height:110px;margin:0}
+.mapc.sm .pin{width:32px;height:32px;margin:-16px}
+.sigv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sigv .v{font-size:40px;line-height:48px;font-weight:500;font-variant-numeric:tabular-nums}
+.sigv .u{font-size:16px;color:var(--g6)}
+.sigv .bars{display:inline-flex;height:20px;gap:3px;align-items:flex-end;margin:0 4px 0 6px}
+.sigv .bars i{width:5px;border-radius:2px;background:var(--line)}
+.meter{position:relative;margin-top:22px}
+.meter .mk{position:absolute;top:-12px;width:0;height:0;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--ink)}
+.meter .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.meter .seg i{height:6px;border-radius:3px}
+.meter .ml{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:6px;font-size:12px;line-height:16px;color:var(--g5);text-align:center}
+.meter .ml .cur{color:var(--ink);font-weight:500}
+.big{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:8px auto 16px}
+.big.ok{background:var(--greenBg);color:var(--green)}.big.bad{background:var(--redBg);color:var(--red)}
+</style>
+<style>
+.shBg{position:absolute;inset:0;background:#00000066;display:flex;align-items:flex-end;z-index:20;animation:fade .15s}
+.sheet{position:relative;background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:12px 20px 24px;max-height:90%;overflow:auto;animation:up .2s}
+.grab{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 16px}
+.sheet .x{position:absolute;right:16px;top:24px}
+.sheet .ic{margin-bottom:12px;display:flex}
+.sheet h2{font-size:28px;line-height:36px;padding-right:44px}
+.sheet .d{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--g6)}
+.sheet .acts{display:grid;gap:8px;margin-top:24px}
+@keyframes up{from{transform:translateY(30%)}}@keyframes fade{from{opacity:0}}
+.inp{width:100%;min-height:48px;border-radius:8px;border:0;background:var(--g50);padding:0 14px;font-size:16px;margin-top:16px}
+.inp::placeholder{color:var(--g5)}
+.demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.demo span{width:100%;font-size:14px;color:var(--g6)}
+.demo button{border:0;background:var(--g100);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500;min-height:36px}
+.err{font-size:14px;color:var(--red);margin:8px 0 0}
+.fr{display:flex;align-items:center;gap:12px;padding:12px 0;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.fth{width:48px;height:48px;border-radius:8px;flex:none;position:relative;overflow:hidden}
+.fth::after{content:"";position:absolute;left:34%;top:-10%;width:30%;height:120%;background:#f4b9e899;transform:skewX(-12deg)}
+.note{font-size:14px;line-height:20px;color:var(--g6);margin-top:12px}
+</style>
+
+  <section class="frame" id="app" aria-label="Doktar app prototype"></section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 16px}
+.panel h2{font-size:20px;line-height:28px}
+.panel .pl{font-size:14px;line-height:20px;color:var(--g6);margin:4px 0 12px}
+.panel fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0 4px}
+.panel legend{font-weight:500;font-size:16px;padding:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.presets button{border:0;background:var(--g100);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:500;min-height:36px}
+.presets button.on{background:var(--btn);color:var(--btnInk)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.f input[type=number],.f select{min-height:40px;border-radius:8px;border:0;background:var(--g50);padding:0 10px;font-size:16px;width:100%}
+.f input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink)}
+.tog{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.tog input{width:20px;height:20px;accent-color:var(--ink)}
+.rule{font-size:12px;line-height:16px;color:var(--g6);margin-top:6px}
+.rule b{color:var(--ink);font-weight:500}
+</style>
+  <aside class="panel" id="panel" aria-label="Test panel"></aside>
+</div>
+<button class="panelBtn" id="pbtn" aria-controls="panel">Test panel</button>
+
+<script>
+{
+const DEFECTS='AIR_TEMP_HUM_READ AIR_TEMP_LIMIT ACC_READ_FAIL SURFACE_TEMP_HUM_READ SURFACE_TEMP_LIMIT BATT_VOLT_CRITICAL PRO_VOLTAGE_ON PRO_VOLTAGE_OFF RAINDROP_READ WIND_SPEED_READ WIND_DIRECTION_READ LUX_INTENSITY_READ SOIL_VOLTAGE_ON SOIL_VOLTAGE_OFF SOIL_INNER_TEMP_HUM_READ SOIL_INNER_TEMP_LIMIT SOIL_MCU_READ SOIL_MCU2_READ SOIL_MOISTURE_READ SOIL_TEMP_READ PAPER_ROLL IMAGE_SENSOR_INIT IMAGE_SENSOR_CAPTURE IMAGE_SENSOR_EOI'.split(' ');
+
+// Instructions follow the installation guides and user manuals at doktarid.com.
+const MODELS={
+  flz:{model:'FieldStation Pro',line:'flz',gen:'2.0.5',
+    need:['Tripod','Auger with reduction adapter','Core drill','Cleaning tool','Tape measure','Bucket','Water, about 5.5 L','Hose or pouring vessel'],
+    power:'Press and hold the button for 5 seconds. Then press it once: 1 long and 6 short beeps means the device is on.',
+    tips:['Pick a flat spot that represents the whole field.','Stay away from trees, buildings, ponds and the field edges.'],
+    tasks:[
+      ['Set up the tripod','Open the legs, insert them into their slots and tighten the screws. Screw the tripod firmly into the soil with all three anchors.'],
+      ['Drill with the auger','Mount the auger reduction adapter. Drill vertically at half trigger, without forcing it. Spray a little water if the soil is hard. Stop at 78 cm measured from the top of the tripod, which is 68 cm of soil.'],
+      ['Drill with the core drill','Swap the adapter for the core drill and drill vertically at half trigger. Every 20 cm, pull it out and clean it with the cleaning tool. Stop again at 78 cm from the top of the tripod.'],
+      ['Check the depth','Remove the tripod. With the tape measure, confirm the hole is 68 cm deep from the soil surface.'],
+      ['Fill with slurry','Mix the removed soil with 500 ml of water until it is fluid. Take out stones, roots and plant residue, then pour the slurry into the hole.'],
+      ['Insert FieldStation','Lower it vertically to the bottom; slurry should overflow at the sides. The shovel symbol must sit exactly level with the soil surface, with the N mark facing north.'],
+      ['Build a soil mound','Make a circular mound around the device, 30 cm across and 2 cm high.'],
+      ['Water the installation','Make sure the device is still on, then slowly pour 5 L of water into the mound without letting it overflow.']]},
+  pst:{model:'PestTrap',line:'pst',gen:'1.7.3',
+    need:['The trap in its box','A sheet of adhesive paper','The pheromone'],
+    power:'Hold the yellow Function button for 5 seconds to switch the trap to Active. Then press it once: consecutive short beeps means it is Active.',
+    tips:['Choose a spot inside the field, where pests reach the crop. A trap outside the field may not catch real data.'],
+    tasks:[
+      ['Fit the adhesive paper','Loosen the four screws on the bottom and lower the bottom plate. Place the adhesive paper on it, fit the plate back and tighten the screws.'],
+      ['Hang the trap','Hang it from a fruit tree branch or a pole with the bracket, straight and secure. A tilted trap takes poorer photos.'],
+      ['Position the solar panel','Make sure the panel gets at least moderate sun.'],
+      ['Add the pheromone','Put the pheromone in the perforated basket or on top of the paper.']]},
+  pstpro:{model:'PestTrap Pro',line:'pst',gen:'1.7.3',
+    need:['The trap in its box, with the paper mechanism and roll attached','The pheromone'],
+    power:'Connect the cable from the paper mechanism to the socket on the back of the device. Then hold the yellow Function button for 5 seconds to switch it to Active. Press it once: consecutive short beeps means it is Active.',
+    tips:['Choose a spot inside the field, where pests reach the crop. A trap outside the field may not catch real data.'],
+    tasks:[
+      ['Check the paper mechanism','The mechanism comes attached with the paper roll inside. Make sure its cable is in the socket on the back.'],
+      ['Hang the trap','Hang it from a fruit tree branch or a pole with the bracket, straight and secure. A tilted trap takes poorer photos.'],
+      ['Position the solar panel','Place the panel side up, facing the sun.'],
+      ['Add the pheromone','Put the pheromone in the perforated basket.']]},
+  phc:{model:'PhenoCam',line:'phc',gen:'1.7.2',
+    need:['The camera','Its mounting hardware','A wall or pole to mount it on'],
+    power:'Press and hold the power button for 5 seconds until the device powers on.',
+    tips:['Choose a spot where the solar panel will have a clear view of the sun.'],
+    tasks:[
+      ['Adjust the solar panel','Rotate the panel toward the direction that gets the most daytime sun, then lock it in place.'],
+      ['Mount the device','Secure it to a wall or pole with the provided mounting hardware. It should be firmly fixed and straight.'],
+      ['Check for shade','Make sure trees, buildings or other objects don’t shade the panel.']]},
+  flw:{model:'FlowMeter',line:'flw',gen:'1.1.0',
+    need:['The device','A stable pole or bracket'],
+    power:'Press and hold the button for 5 seconds. The button lights green when the device is on.',
+    tips:['Choose a stable spot where the solar panel won’t be shaded.'],
+    tasks:[
+      ['Mount the device','Place it on a stable platform, such as a pole or bracket.'],
+      ['Adjust the solar panel','Rotate the panel toward the direction that gets the most sunlight during the day.'],
+      ['Check for shade','Keep the panel clear of shade from trees, plants or other structures.']]}
+};
+const DEF_SIM={sig:-78,tx:true,gps:true,defect:'',top:6100,mid:6800,deep:7400,solar:6.2};
+const DEF_CFG={minSig:-90,minSolar:5.0};
+const PRESETS=[['All good',{}],['Weak signal',{sig:-95}],['No signal',{sig:-108}],['No response',{tx:false}],['No GPS fix',{gps:false}],['Device issue',{defect:'SOIL_MOISTURE_READ'}],['Top sensor off',{top:4200}],['Middle sensor off',{mid:9200}],['Readings under 3,000',{mid:2900,top:2600}],['Low solar',{solar:3.1}]];
+const KEY='dk-guide-proto-v3';
+const REG={};
+let S={view:'field',devices:[],cur:null,sheet:null,g:null,sim:{...DEF_SIM},cfg:{...DEF_CFG},preset:'All good'};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.devices=o.devices||[];S.sim={...DEF_SIM,...o.sim};S.cfg={...DEF_CFG,...o.cfg};S.preset=o.preset||''}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({devices:S.devices,sim:S.sim,cfg:S.cfg,preset:S.preset}))}catch(e){}};
+const app=document.getElementById('app'),panel=document.getElementById('panel');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const short=a=>a;
+// Dummy IDs use their own clearly fake format (DEMO-<model>-<3 digits>), unlike real Asset, Production or Display IDs.
+const CODE={flz:'FS',pst:'PT',pstpro:'PTP',phc:'PC',flw:'FM'};
+const rnd=()=>String(100+Math.floor(Math.random()*900));
+const genId=mk=>`DEMO-${CODE[mk]}-${rnd()}`;
+const M=d=>MODELS[d.mk];
+
+const sv=(p,w=24)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={
+  back:sv('<path d="M15 5l-7 7 7 7"/>'),
+  x:sv('<path d="M6 6l12 12M18 6L6 18"/>',20),
+  more:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  chev:sv('<path d="M9 6l6 6-6 6"/>',20),
+  ok:sv('<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>',22),
+  warn:sv('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',22),
+  bad:sv('<circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/>',22),
+  tick:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  head:sv('<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',20),
+  phone:sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',20),
+  wa:sv('<path d="M4 20l1.3-3.9A8 8 0 1112 20a8 8 0 01-4.1-1.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 01-2-2l1-1-1-2z"/>',20),
+  pin:sv('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',20),
+  map:sv('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',18),
+  search:sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',18),
+  info:'<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6M12 7.5v.5" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round"/></svg>'
+};
+const sigIcon=n=>`<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor">${[0,1,2,3].map(j=>`<rect x="${j*3.6}" y="${9-j*3}" width="2.4" height="${3+j*3}" rx="1" opacity="${j<n?1:.25}"/>`).join('')}</svg>`;
+// Official device icons, exported as SVG from the Doktar App Figma file (Account > Devices).
+const ICONS={
+  flz:['0 0 19 24','<path d="M13.626 22.5938C13.6258 23.3731 12.9942 24.0047 12.2148 24.0049H6.56738C5.788 24.0047 5.15548 23.3731 5.15527 22.5938V14.9863H13.626V22.5938ZM15.6016 8.4707L18.502 12.7871C19.1317 13.7249 18.4597 14.9862 17.3301 14.9863H13.626V14.123C13.626 13.3435 12.9944 12.7111 12.2148 12.7109H6.56738C5.78787 12.7112 5.15527 13.3435 5.15527 14.123V14.9863H1.41309C0.291512 14.9858 -0.381625 13.7395 0.232422 12.8008L3.06543 8.4707H15.6016ZM13.54 0.00195312C14.0102 0.00208022 14.4478 0.236691 14.71 0.626953L18.502 6.27148C19.132 7.20934 18.4599 8.4707 17.3301 8.4707H15.6016L14.709 7.14258C14.4467 6.75239 14.0092 6.51762 13.5391 6.51758C10.8948 6.51733 6.78965 6.51622 5.10547 6.51562C4.62913 6.51561 4.18758 6.75569 3.92676 7.1543L3.06543 8.4707H1.41406C0.291965 8.4707 -0.381973 7.22411 0.232422 6.28516L3.92773 0.638672C4.18858 0.240194 4.62922 -1.1481e-05 5.10547 0C6.7898 0.00059079 10.8958 0.00170835 13.54 0.00195312Z" fill="currentColor"/>'],
+  flw:['0 0 20 24','<path d="M19.5 0.0338063V0H0V19.2857H0.000313097C0.019665 15.0231 0.935327 10.4596 2.53399 7.84362C4.15622 5.18905 6.40237 3.42076 8.8298 2.25842C12.3835 0.556765 16.3829 0.137215 19.5 0.0338063Z" fill="currentColor"/><path d="M4.9798 12.8129C6.32221 11.3797 7.88595 10.3151 9.53259 9.53033C12.8249 7.96132 16.5008 7.49639 19.5 7.35877V4.04937C16.6766 4.15226 13.4567 4.52252 10.6882 5.84818C8.87413 6.71681 7.28319 7.98633 6.12869 9.87552C5.6845 10.6024 5.2934 11.6214 4.9798 12.8129Z" fill="currentColor"/><path d="M14.5167 24H4.86604C4.87131 20.3521 5.63052 19.1101 6.74126 17.2929C6.76856 17.2483 6.79608 17.2033 6.82379 17.1579C7.9767 15.2695 9.56546 14.0038 11.3782 13.1399C13.9233 11.927 16.8488 11.5251 19.5 11.392V19.2857H14.5167V24Z" fill="currentColor"/>'],
+  phc:['0 0 28 28','<circle cx="14" cy="14" r="13" stroke-width="2" stroke="currentColor"/><path d="M6 6C6 10.4183 9.58172 14 14 14C14 9.58172 10.4183 6 6 6Z" fill="currentColor"/><path d="M22 22C22 17.5817 18.4183 14 14 14C14 18.4183 17.5817 22 22 22Z" fill="currentColor"/><path d="M14 14C14 9.58172 17.5817 6 22 6C22 10.4183 18.4183 14 14 14Z" fill="currentColor"/><path d="M14 14C14 18.4183 10.4183 22 6 22C6 17.5817 9.58172 14 14 14Z" fill="currentColor"/>'],
+  pst:['0 0 32 24','<path d="M8.98684 3.38571e-07C11.5583 0.00166411 17.9475 0.00558575 22.0352 0.0062668C22.7091 0.00637908 23.3087 0.427619 23.5396 1.06073L31.1204 21.8465C31.502 22.8928 30.7273 24 29.6136 24H1.60526C0.497266 24 -0.277006 22.9033 0.0938655 21.8592L7.47949 1.06708C7.70685 0.427014 8.30759 -0.000439145 8.98684 3.38571e-07ZM12.9712 6.07627L13.9813 5.0662L15.6192 6.70408L17.257 5.0662L18.2671 6.07627L16.3335 8.00992V8.42847H18.2378L20.9053 6.42784L21.7619 7.57185L18.7149 9.85708H16.3335V11.2857H19.3595L22.3674 12.7896L21.7284 14.0676L19.0219 12.7143H16.3335V14.2992L18.8963 14.9395L21.1913 18.0005L20.0473 18.8571L18.0564 16.2035L16.3335 15.7724V19.1431H14.9048V15.7724L13.1819 16.2035L11.191 18.8571L10.047 18.0005L12.342 14.9395L14.9048 14.2992V12.7143H12.2164L9.50988 14.0676L8.87091 12.7896L11.8788 11.2857H14.9048V9.85708H12.5234L9.47639 7.57185L10.333 6.42784L13.0005 8.42847H14.9048V8.00992L12.9712 6.07627Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>']
+};
+const devIcon=(l,w=26)=>{const [vb,p]=ICONS[l];return `<svg width="${w}" height="${w}" viewBox="${vb}" fill="none" aria-hidden="true">${p}</svg>`};
+
+// ---------- rules (technical specification) ----------
+const SIG=[['Poor','below −100'],['Fair','−100 to −90'],['Good','−90 to −80'],['Very good','−80 to −70'],['Excellent','above −70']];
+const sigIdx=v=>v>-70?4:v>=-80?3:v>=-90?2:v>=-100?1:0;
+const sigName=v=>SIG[sigIdx(v)][0];
+function evalSensors(top,mid,deep){
+  const mk=(name,v,below)=>{
+    const r={name,v,ok:true,why:'',lo:null,hi:null};
+    if(below!=null){r.lo=below*0.8;r.hi=below*1.1}
+    if(!(v>3000)){r.ok=false;r.why='Lower than expected. The sensor may not be in full contact with the soil.'}
+    else if(below!=null&&(v<r.lo||v>r.hi)){r.ok=false;r.why=v<r.lo?'Much lower than the sensor below it.':'Higher than the sensor below it.'}
+    return r};
+  return [mk('Top sensor',top,mid),mk('Middle sensor',mid,deep),mk('Deep sensor',deep,null)];
+}
+const stepsFor=l=>l==='flz'?['intro','health','signal','install','sensors','done']:['intro','health','signal','mount','solar','done'];
+const STEPNAME={intro:'Before you start',health:'Device check',signal:'Location & signal',install:'Install in the soil',mount:'Mount the device',sensors:'Sensor readings',solar:'Solar panel check',done:'Summary'};
+const ST={none:['Not installed',''],verified:['Verified','ok'],support:['Support contacted','warn'],approval:['Awaiting approval','bad']};
+const stChip=(d,xs)=>{const [t,c]=ST[d.inst.state];return `<span class="chip ${c} ${xs?'xs':''}">${t}</span>`};
+const stColor={none:'var(--g5)',verified:'var(--green)',support:'var(--orange)',approval:'var(--red)'};
+
+// ---------- screens ----------
+const sbar=`<div class="sbar" aria-hidden="true"><span>12:08</span><span style="display:flex;gap:6px;align-items:center">${sigIcon(4)}<svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="currentColor"/></svg></span></div>`;
+
+function vField(){
+  const rows=S.devices.map((d,i)=>`<button class="dr" data-a="dev" data-i="${i}"><span class="tile">${devIcon(d.line)}</span><span><span class="nm">${esc(d.model)}</span><br><span class="id">${esc(short(d.asset))}</span></span><span class="st" style="color:${stColor[d.inst.state]}">${ST[d.inst.state][0]}</span><span class="g5" style="display:flex">${I.chev}</span></button>`).join('');
+  return sbar+`<div class="content" style="padding-top:0">
+    <div class="hero sat"><div class="poly"></div><button class="bk" aria-label="Back" tabindex="-1">${I.back}</button><button class="som" tabindex="-1">Show on map</button></div>
+    <div class="ttl"><span class="dot"></span><h1>Test NL Test PL</h1><span class="ib">${I.more}</span></div>
+    <div class="p14">3.29 ha planted • <u>DEMO-F1</u></div><div class="p14 g6">Test NL</div>
+    <div class="sec"><h2>Details</h2><button class="pill" tabindex="-1">Edit</button></div>
+    <div class="kv"><span>Crop</span><span>Sugar Beet</span></div><div class="kv"><span>Sowing</span><span>Undefined</span></div><div class="kv"><span>Harvest</span><span>Undefined</span></div><div class="kv"><span>Soil Type</span><span>Undefined</span></div>
+    <div class="hr"></div>
+    <div class="sec"><h2>IoT Devices</h2><button class="addc" data-a="add" aria-label="Add device">+</button></div>
+    ${rows||'<div class="empty">No devices on this field yet. Tap + to add one.</div>'}
+  </div>`}
+
+function summary(line,r){
+  const c={ok:'var(--green)',warn:'var(--orange)',bad:'var(--red)'};
+  return `<div class="res">${stepsFor(line).filter(k=>r[k]).map(k=>`<div><i style="display:flex;color:${c[r[k].lv]}">${I[r[k].lv]}</i><span><b>${STEPNAME[k]}</b><span class="g6">${esc(r[k].t)}</span></span></div>`).join('')}</div>`}
+
+function vDevice(){
+  const d=S.devices[S.cur],st=d.inst.state,ix=sigIdx(S.sim.sig);
+  const msg={none:'Follow the guide on site, from turning the device on to confirming it sends sensible data. Finish it in one go: if you leave, you start again from the beginning.',verified:'All checks passed. Run the guide again if the device is moved.',support:'Technical Support was contacted during the last run. Run the guide again once the issue is solved.',approval:'Technical Support has been contacted. Our Customer Success team needs to approve this installation.'}[st];
+  return sbar+`<div class="top"><button class="ib" data-a="home" aria-label="Back" style="margin-left:-8px">${I.back}</button><h1>${esc(d.model)}</h1><span class="chip ok">Active</span><span class="ib">${I.more}</span></div>
+  <div class="content">
+    <div class="mapc sat"><div class="halo"></div><div class="pin">${devIcon(d.line,18)}</div><div class="mb">${I.map}</div></div>
+    <div class="card" style="display:flex;gap:8px;align-items:flex-start"><span class="g6" style="display:flex">${I.pin}</span><span class="p14"><b style="font-weight:500">Test NL Test PL</b> <span class="g5">(Netherlands)</span><br><span class="g6">Sugar Beet · 3.29 ha</span></span></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:8px"><span style="display:flex">${I.info}</span><b style="font-weight:500;flex:1">Installation</b>${stChip(d)}</div>
+      <p class="p14 g6" style="margin:8px 0 16px">${msg}</p>
+      <button class="btn" data-a="start">${st==='none'?'Start installation guide':'Run guide again'}</button>
+      ${d.inst.res&&Object.keys(d.inst.res).length?`<div class="p14 g6" style="margin-top:16px">Last results</div>${summary(d.line,d.inst.res)}`:''}</div>
+    <div class="card"><b style="font-weight:500;font-size:18px">Detail</b>
+      <div class="dl"><div><span>Device:</span><span class="chip ok xs">On</span></div>
+      <div><span>Network:</span><span>${sigName(S.sim.sig)}</span><span class="chip xs ${ix>=2?'ok':ix===1?'warn':'bad'}">${sigIcon(ix)}</span></div>
+      <div><span>Issues:</span>${st==='support'||st==='approval'?'<span class="chip xs" style="background:var(--card);border:1px solid var(--line);color:var(--ink)">Installation Issues</span>':'<span>None</span>'}</div></div></div>
+    <div class="card"><b style="font-weight:500;font-size:18px">Info</b>
+      <div class="kv" style="margin-top:4px"><span>Asset ID</span><span>${esc(d.asset)}</span></div><div class="kv"><span>Display ID</span><span>${esc(d.display)}</span></div><div class="kv"><span>Generation</span><span>${esc(d.gen)}</span></div></div>
+  </div>`}
+
+// ---------- guide: one run, no resume ----------
+function startGuide(i){S.cur=i;S.g={i,step:0,phase:'ready',tasks:{},res:{},on:false,support:false};S.view='guide';S.sheet=null;S.g.req=null;render()}
+const G=()=>S.devices[S.g.i];
+const gKey=()=>stepsFor(G().line)[S.g.step];
+const setRes=(k,lv,t)=>{S.g.res[k]={lv,t}};
+function go(n){clearTimeout(S.g.t);S.g.step=n;S.g.req=null;S.g.tasks={};render();app.querySelector('.content')?.scrollTo(0,0)}
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const jit=(v,a)=>Math.round((v+(Math.random()*2-1)*a)*10)/10;
+// Data is requested from the device; nothing streams live.
+function request(kind){
+  clearTimeout(S.g.t);S.g.req={phase:'load'};render();
+  S.g.t=setTimeout(()=>{const s=S.sim,r={phase:'done',at:now(),ok:kind==='health'?true:s.tx};
+    if(kind==='health')r.defect=!!s.defect;
+    if(kind==='signal'){r.sig=Math.round(s.sig+(Math.random()*2-1)*2);r.gps=s.gps?{lat:(52.34572+(Math.random()-.5)*.0006).toFixed(5),lon:(6.59769+(Math.random()-.5)*.0006).toFixed(5)}:null}
+    if(kind==='solar')r.v=jit(s.solar,.15);
+    if(kind==='sensors')r.s=[s.top,s.mid,s.deep];
+    S.g.req=r;render()},kind==='sensors'?2400:1800)}
+function finishRun(state){const d=G();d.inst={state,res:{...S.g.res}};save();go(stepsFor(d.line).length-1)}
+
+function vGuide(){
+  const d=G(),ks=stepsFor(d.line),k=ks[S.g.step],n=ks.length-2;
+  const bars=ks.slice(1,-1).map((_,j)=>`<i class="${j<S.g.step-1||k==='done'?'d':j===S.g.step-1?'c':''}"></i>`).join('');
+  const r=({intro:gIntro,health:gHealth,signal:gSignal,install:gTasks,mount:gTasks,sensors:gSensors,solar:gSolar,done:gDone})[k](d);
+  return sbar+`<div class="top"><button class="ib" data-a="exit" aria-label="Close guide" style="margin-left:-8px">${I.x}</button><h1 style="font-size:18px;line-height:24px">Installation guide<span class="sub">${esc(d.model)} · Test NL Test PL</span></h1>${k==='done'?'':`<button class="ib s" data-a="support" aria-label="Contact Technical Support">${I.head}</button>`}</div>
+  ${k!=='intro'?`<div class="prog">${bars}</div>`:''}
+  <div class="content"><div class="shd"><small>${k==='intro'?'Get ready':k==='done'?'Finished':`Step ${S.g.step} of ${n}`}</small><h2>${STEPNAME[k]}</h2></div>${r.b}${r.f?`<div class="acts">${r.f}</div>`:''}</div>`}
+
+const ban=(lv,title,text)=>`<div class="ban ${lv}">${I[lv]}<div><b>${title}</b>${text?`<p>${text}</p>`:''}</div></div>`;
+// Three block types keep information, actions and device data apart.
+const BI={info:I.info,todo:sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',20),data:sv('<path d="M3 12h4l3-7 4 14 3-7h4"/>',20)};
+const blk=(type,label,inner,right)=>`<div class="blk ${type}"><div class="bh">${type==='todo'?BI.todo:''}<span>${label}</span>${right?(right.startsWith('<')?right:`<span class="t">${right}</span>`):''}</div>${inner}</div>`;
+const reqBtn=(label)=>{const q=S.g.req;return q&&q.phase==='load'?`<div class="reqw"><span class="spin sm"></span>Waiting for the device to respond…</div>`:`<button class="btn alt sm" data-a="req">${q?'Request again':label}</button>`};
+const done=()=>S.g.req&&S.g.req.phase==='done'?S.g.req:null;
+const noResp=()=>ban('bad','No response from the device','Check that the device is on. If it is, move to another spot and request again.');
+
+function gIntro(d){
+  const m=M(d),ks=stepsFor(d.line).slice(1,-1);
+  return {b:`<p class="lead">This guide takes you through installing the device and checks it at each step. Finish it in one go: if you leave, you start again from the beginning, because checks like signal strength only hold for the spot you tested.</p>
+  ${blk('info','What you’ll need',`<div class="tags">${m.need.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`)}
+  ${blk('info','Steps to install',`<ol class="tl">${ks.map(k=>`<li>${STEPNAME[k]}</li>`).join('')}</ol>`)}
+  ${blk('todo','Turn on the device',`<p class="p14 g6" style="margin:0">${m.power}</p>
+   <button class="confirm ${S.g.on?'on':''}" data-a="on" aria-pressed="${S.g.on}"><span>The device is on</span><span class="ck">${S.g.on?I.tick:''}</span></button>`,'<span class="chip xs req">Required</span>')}`,
+  f:`<button class="btn" data-a="next" ${S.g.on?'':'disabled'}>Start</button>${S.g.on?'':'<p class="hint">Turn the device on and confirm to start.</p>'}`}}
+
+function gHealth(){
+  const q=done();let res='';
+  if(q){setRes('health',q.defect?'bad':'ok',q.defect?'Technical Support needed before installation':'Device check passed');
+    res=q.defect?ban('bad','Contact Technical Support before installing','We found something that needs a closer look before this device goes into the field. Our Customer Success team will approve the installation once it is checked.')
+      :ban('ok','Device check passed','The device is working and ready to install.');
+    res+=`<p class="note">Checked: the device’s latest live transmission, ${q.at}.</p>`}
+  return {b:`<p class="lead">Before installing, we check the device for problems using its latest live transmission.</p>
+  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">Keep the device on, then run the check.</p>${q&&!q.defect?'':reqBtn('Run device check')}`)}${res}`,
+  f:q?(q.defect?`<button class="btn" data-a="support">Contact Technical Support</button>`:`<button class="btn" data-a="next">Continue</button>`):''}}
+
+function meter(v){
+  const ix=sigIdx(v),pct=Math.max(0,Math.min(100,(v+110)/50*100));
+  const cols=['var(--red)','var(--orange)','var(--green)','var(--green)','var(--green)'];
+  return `<div class="meter" aria-hidden="true"><span class="mk" style="left:${pct}%"></span><div class="seg">${SIG.map((_,j)=>`<i style="background:${j===ix?cols[j]:'var(--line)'}"></i>`).join('')}</div>
+  <div class="ml">${SIG.map((s,j)=>`<span class="${j===ix?'cur':''}">${s[0]}</span>`).join('')}</div></div>
+`}
+
+function gSignal(d){
+  const q=done(),min=sigName(S.cfg.minSig);let data='',res='',ok=false;
+  if(q&&!q.ok)res=noResp();
+  if(q&&q.ok){
+    const v=q.sig,ix=sigIdx(v);ok=v>=S.cfg.minSig;
+    const col=ix>=2?'var(--green)':ix===1?'var(--orange)':'var(--red)';
+    data=blk('data','Device data',`
+      <div class="sub"><h3>Location (from the device’s GPS)</h3>${q.gps?`<div class="mapc sat sm"><div class="pin">${devIcon(d.line,16)}</div></div><p class="p14" style="margin:8px 0 0">${q.gps.lat}° N, ${q.gps.lon}° E</p>`:'<p class="p14 g6" style="margin:0">Location not available yet. The GPS may need a clear view of the sky; request again in a moment.</p>'}</div>
+      <div class="sub"><h3>Signal strength</h3><div class="sigv"><span class="v">${v}</span><span class="u">dBm</span><span class="bars">${[0,1,2,3,4].map(j=>`<i style="height:${20+j*20}%;${j<=ix?`background:${col}`:''}"></i>`).join('')}</span><b style="color:${col}">${sigName(v)}</b></div><p class="p14 g6" style="margin:0">${sigName(v)} means ${SIG[ix][1]} dBm</p>${meter(v)}</div>`,`Received ${q.at}`);
+    res=ok?ban('ok','Good spot',`Signal is ${sigName(v).toLowerCase()} and the device is sending data. You can install here.`)
+      :ix>=1?ban('warn','Signal is too weak here',`Install where the signal is at least ${min}. Try moving a few metres, away from trees or buildings, or to slightly higher ground, then request again.`)
+      :ban('bad','No reliable signal here','Find another spot in the field, then request again.');
+    if(ok)setRes('signal','ok',`${sigName(v)} signal (${v} dBm)${q.gps?`, GPS ${q.gps.lat}, ${q.gps.lon}`:''}`)}
+  return {b:`<p class="lead">Find a spot in the field where the device can send data reliably. The signal must be at least <b style="font-weight:500;color:var(--ink)">${min}</b>.</p>
+  ${blk('info','Choosing a spot',`<ul class="ul">${M(d).tips.map(t=>`<li>${t}</li>`).join('')}</ul>`)}
+  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">Hold the device at the spot you’re considering, then request its location and signal. Try another spot if the signal is too weak.</p>${reqBtn('Request location & signal')}`)}
+  ${data}${res}`,
+  f:q?`<button class="btn" data-a="sigok" ${ok?'':'disabled'}>Install at this location</button>${ok?'':`<button class="btn ghost" data-a="support">Contact Technical Support</button>`}`:''}}
+
+function gTasks(d){
+  const T=M(d).tasks,all=T.every((_,j)=>S.g.tasks[j]),flz=d.line==='flz';
+  return {b:`<p class="lead">${flz?'Install FieldStation at the spot you confirmed. Next, we check its sensor readings.':'Install the device at the spot you confirmed. Next, we check its solar panel.'}</p>
+  ${blk('todo','To do: tick each step when it’s done',T.map((t,j)=>`<button class="trow ${S.g.tasks[j]?'on':''}" data-a="task" data-j="${j}" aria-pressed="${!!S.g.tasks[j]}"><span class="ck">${S.g.tasks[j]?I.tick:''}</span><span><b>${j+1}. ${t[0]}</b><small>${t[1]}</small></span></button>`).join(''),`${T.filter((_,j)=>S.g.tasks[j]).length} of ${T.length}`)}`,
+  f:`<button class="btn" data-a="tasksok" ${all?'':'disabled'}>${flz?'Continue to sensor readings':'Continue to solar panel check'}</button>${all?'':'<p class="hint">Tick every step to continue.</p>'}`}}
+
+function gSensors(){
+  const q=done();let data='',res='',okAll=false;
+  if(q&&!q.ok)res=noResp();
+  if(q&&q.ok){
+    const r=evalSensors(...q.s);okAll=r.every(x=>x.ok);
+    const col=x=>x.ok?'var(--green)':'var(--red)';
+    const svg=`<svg viewBox="0 0 56 300" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="22" width="56" height="278" rx="8" fill="var(--g50)"/><path d="M0 22h56" stroke="var(--g4)" stroke-width="2"/><rect x="23" y="0" width="10" height="290" rx="5" fill="var(--ink)"/>${r.map((x,j)=>`<circle cx="28" cy="${[70,165,260][j]}" r="10" fill="${col(x)}" stroke="var(--card)" stroke-width="3"/>`).join('')}</svg>`;
+    const rows=r.map(x=>`<div class="sr"><div class="h"><b>${x.name}</b>${x.ok?'<span class="chip ok xs">Looks right</span>':'<span class="chip bad xs">Check</span>'}</div>
+      <div class="val">${fmt(x.v)}</div><div class="ex">${x.lo!=null?`Expected ${fmt(x.lo)} – ${fmt(x.hi)}`:'Expected above 3,000'}</div>${x.ok?'':`<div class="why">${x.why}</div>`}</div>`).join('');
+    data=blk('data','Device data: normalized readings',`<div class="probe">${svg}${rows}</div>`,`Received ${q.at}`);
+    if(okAll){res=ban('ok','Readings look right','All three sensors report sensible values. The installation is successful.');setRes('sensors','ok',`Top ${fmt(r[0].v)} · Middle ${fmt(r[1].v)} · Deep ${fmt(r[2].v)}`)}
+    else if(!r[0].ok&&r[1].ok&&r[2].ok)res=ban('warn','Top sensor needs a check','An unusual top reading often points to an installation issue near the surface. Check that the device is fully inserted with the shovel symbol level with the soil, and that the soil is in firm contact around it, then request again.');
+    else res=ban('warn','Some readings need a check','Check that the device is upright, fully inserted and in firm contact with the soil along its length, then request again.')}
+  return {b:`<p class="lead">We confirm the device sits well in the soil by checking its three soil sensors.</p>
+  ${blk('info','What we check',`<ul class="ul"><li>Every reading is above 3,000.</li><li>From the deep sensor up, each sensor reads between 20% below and 10% above the sensor beneath it.</li></ul>`)}
+  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">With the device installed and watered, request new sensor readings.</p>${okAll?'':reqBtn('Request sensor readings')}`)}
+  ${data}${res}`,
+  f:okAll?'<button class="btn" data-a="sensok">Finish</button>':q?`<button class="btn ghost" data-a="support">Contact Technical Support</button>`:''}}
+
+function gSolar(){
+  const q=done();let data='',res='',ok=false;
+  if(q&&!q.ok)res=noResp();
+  if(q&&q.ok){const v=q.v;ok=v>=S.cfg.minSolar;
+    data=blk('data','Device data',`<div class="sigv"><span class="v">${v.toFixed(1)}</span><span class="u">V solar voltage</span></div><p class="p14 g6" style="margin:4px 0 0">Expected at least ${S.cfg.minSolar.toFixed(1)} V in daylight</p>`,`Received ${q.at}`);
+    res=ok?ban('ok','The panel gets enough sun','The installation is complete at this spot.'):ban('warn','Not enough sunlight here','Make sure nothing shades the panel, like trees, buildings or poles, and that it faces the direction with the most sun. Move the device if needed, then request again.');
+    if(ok)setRes('solar','ok',`${v.toFixed(1)} V, enough sunlight`)}
+  return {b:`<p class="lead">The solar panel needs enough sunlight at this spot to keep the battery charged.</p>
+  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">With the device mounted and the panel facing the sun, request its solar voltage.</p>${ok?'':reqBtn('Request solar voltage')}`)}
+  ${data}${res}`,
+  f:ok?'<button class="btn" data-a="solok">Finish</button>':q?`<button class="btn ghost" data-a="support">Contact Technical Support</button>`:''}}
+
+function gDone(d){
+  const st=d.inst.state;
+  const [t,lv,p]={verified:['Installation verified','ok','Everything checks out. The device is ready to monitor this field.'],approval:['Waiting for approval','bad','Technical Support has your request. Our Customer Success team will approve the installation once it’s checked.']}[st];
+  return {b:`<div style="text-align:center"><div class="big ${lv}">${I[lv].replace(/22/g,'32')}</div><h2 style="font-size:24px;line-height:32px">${t}</h2><p class="g6" style="margin:8px 0 8px">${p}</p></div>${summary(d.line,S.g.res)}`,
+  f:`<button class="btn" data-a="finish">Back to field</button>`}}
+
+// ---------- bottom sheets ----------
+function vSheet(){
+  const s=S.sheet;if(!s)return'';
+  let h='',ic='',close=true;
+  if(s.t==='add'){
+    h=`<h2>Add device</h2><p class="d">Enter the Production ID or Asset ID on the device label.</p>
+    <form id="addf"><input class="inp" id="aid" value="${esc(s.v||'')}" placeholder="Enter device ID, e.g. DEMO-FS-123" autocomplete="off">
+    ${s.err?`<p class="err">${s.err}</p>`:''}
+    <div class="demo"><span>Demo devices: each tap creates a new dummy ID</span>${Object.entries(MODELS).map(([k,c])=>`<button type="button" data-a="fill" data-m="${k}">${c.model}</button>`).join('')}</div>
+    <div class="acts"><button class="btn" type="submit">Add</button></div></form>`}
+  if(s.t==='confirm'){const c=MODELS[REG[s.v]];
+    h=`<h2>Is this your device?</h2><div class="dr" style="margin-top:12px;border:0"><span class="tile">${devIcon(c.line)}</span><span><span class="nm">${c.model}</span><br><span class="id">${short(s.v)}</span></span><span class="st" style="color:var(--green)">Active</span></div>
+    <div class="acts"><button class="btn" data-a="confirm">Confirm</button><button class="btn ghost" data-a="close">Cancel</button></div>`}
+  if(s.t==='field'){
+    h=`<h2>Select field</h2><p class="d">Select the field you would like to connect your device with.</p>
+    <div class="inp" style="display:flex;align-items:center;gap:8px;color:var(--g5)">${I.search}<span class="p14">Search</span></div>
+    <p class="p14 g6" style="margin:12px 0 0">1 field</p>
+    <button class="fr ${s.sel?'sel':''}" data-a="pick"><span class="fth sat"></span><span><span class="p14 g6">Test NL</span><br><b style="font-weight:500">Test NL Test PL</b><br><span class="p14 g6">3.29 ha</span></span><span class="ck" style="margin-left:auto">${s.sel?I.tick:''}</span></button>
+    <div class="acts"><button class="btn" data-a="select" ${s.sel?'':'disabled'}>Select</button></div>`}
+  if(s.t==='added'){const d=S.devices[s.i];
+    ic=`<span class="big ok" style="margin:0;width:48px;height:48px">${I.ok}</span>`;
+    h=`<h2>${esc(d.model)} added</h2><p class="d">It’s now connected to Test NL Test PL. Installing it now? The guide takes you through each step and checks ${d.line==='flz'?'signal and sensor readings':'signal and sunlight'} so you know it’s set up right.</p>
+    <div class="acts"><button class="btn" data-a="guideNow">Start installation guide</button><button class="btn ghost" data-a="close">Later</button></div>
+    <p class="note" style="text-align:center">You can start the guide anytime from the device page.</p>`}
+  if(s.t==='support'){const d=G(),step=STEPNAME[gKey()];
+    const msg=`Hello, I need help installing ${d.model} (Asset ID ${d.asset}) on the field Test NL Test PL. Guide step: ${step}.`;
+    ic=`<span style="display:flex">${I.head.replace(/20/g,'28')}</span>`;
+    h=`<h2>Contact Technical Support</h2><p class="d">Call us or send a WhatsApp message. Share the device details below so we can help faster.</p>
+    ${blk('info','Device details',`<p class="p14" style="margin:0">${esc(d.model)} · Asset ID ${esc(d.asset)}<br><span class="g6">Test NL Test PL · ${step}</span></p>`)}
+    <div class="acts"><button class="btn" data-a="call">${I.phone}Call Technical Support</button><button class="btn alt" data-a="wa">${I.wa}Message on WhatsApp</button></div>
+    ${s.opened?ban('ok',s.opened==='call'?'Opening your phone app':'Opening WhatsApp',s.opened==='call'?'In the app, this starts a call to Technical Support.':`In the app, WhatsApp opens with this message ready to send: “${esc(msg)}”`)+'<div class="acts" style="margin-top:12px"><button class="btn ghost" data-a="afterSupport">Done</button></div>':''}
+    <p class="note">Prototype: the support number isn’t set yet, so nothing is dialled or sent.</p>`}
+  if(s.t==='exit'){
+    h=`<h2>Leave the guide?</h2><p class="d">Your progress won’t be saved. Next time you’ll start from the beginning, because checks like signal strength only apply to the spot you tested.</p>
+    <div class="acts"><button class="btn" data-a="leave">Leave guide</button><button class="btn ghost" data-a="close">Continue guide</button></div>`}
+  return `<div class="shBg" data-a="bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${close?`<button class="ib s x" data-a="close" aria-label="Close">${I.x}</button>`:''}${ic?`<div class="ic">${ic}</div>`:''}${h}</div></div>`}
+
+function render(){
+  const sig=S.view+(S.g?S.g.i+gKey():''),sc=app.querySelector('.content')?.scrollTop||0,same=app.dataset.v===sig;
+  app.innerHTML=(S.view==='field'?vField():S.view==='device'?vDevice():vGuide())+vSheet();
+  app.dataset.v=sig;
+  if(same){const c=app.querySelector('.content');if(c)c.scrollTop=sc}
+  const f=document.getElementById('addf');
+  if(f)f.onsubmit=e=>{e.preventDefault();const v=document.getElementById('aid').value.trim().toUpperCase();
+    if(!REG[v]){S.sheet={t:'add',v,err:'We couldn’t find a device with this ID. Check the label and try again.'};return render()}
+    if(S.devices.some(d=>d.asset===v)){S.sheet={t:'add',v,err:'This device has already been added.'};return render()}
+    S.sheet={t:'confirm',v};render()};
+}
+
+// ---------- actions ----------
+const A={
+  add:()=>{S.sheet={t:'add',v:''};render();document.getElementById('aid')?.focus()},
+  fill:e=>{let id;do{id=genId(e.dataset.m)}while(REG[id]||S.devices.some(d=>d.asset===id));REG[id]=e.dataset.m;S.sheet={t:'add',v:id};render()},
+  close:()=>{if(S.sheet?.t==='support'&&S.sheet.opened)return A.afterSupport();S.sheet=null;render()},
+  bg:(e,ev)=>{if(ev.target===e)A.close()},
+  confirm:()=>{S.sheet={t:'field',v:S.sheet.v,sel:false};render()},
+  pick:()=>{S.sheet.sel=!S.sheet.sel;render()},
+  select:()=>{const v=S.sheet.v,mk=REG[v],c=MODELS[mk];S.devices.push({asset:v,mk,model:c.model,line:c.line,gen:c.gen,display:'D-'+rnd(),inst:{state:'none',res:{}}});save();S.sheet={t:'added',i:S.devices.length-1};render()},
+  guideNow:()=>startGuide(S.sheet.i),
+  dev:e=>{S.cur=+e.dataset.i;S.view='device';render()},
+  home:()=>{S.view='field';render()},
+  start:()=>startGuide(S.cur),
+  exit:()=>{if(gKey()==='done')return A.finish();if(S.g.step===0)return A.leave();S.sheet={t:'exit'};render()},
+  leave:()=>{const d=G();clearTimeout(S.g.t);if(S.g.support&&d.inst.state!=='approval'){d.inst={state:'support',res:{...S.g.res}};save()}
+    S.sheet=null;S.view='device';S.cur=S.g.i;S.g=null;render()},
+  on:()=>{S.g.on=!S.g.on;render()},
+  next:()=>go(S.g.step+1),
+  req:()=>request(gKey()),
+  support:()=>{S.sheet={t:'support'};render()},
+  call:()=>{S.sheet.opened='call';S.g.support=true;render()},
+  wa:()=>{S.sheet.opened='wa';S.g.support=true;render()},
+  afterSupport:()=>{S.sheet=null;if(gKey()==='health'&&S.g.req?.defect)return finishRun('approval');render()},
+  sigok:()=>go(S.g.step+1),
+  task:e=>{const j=+e.dataset.j;S.g.tasks[j]=!S.g.tasks[j];render()},
+  tasksok:()=>{setRes(gKey(),'ok','All steps done');go(S.g.step+1)},
+  sensok:()=>finishRun('verified'),
+  solok:()=>finishRun('verified'),
+  finish:()=>{const i=S.g.i;S.g=null;S.view='device';S.cur=i;render()}
+};
+app.addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(!e||e.disabled)return;const f=A[e.dataset.a];if(f)f(e,ev)});
+app.addEventListener('input',ev=>{if(ev.target.id==='aid'&&S.sheet){S.sheet.v=ev.target.value}});
+
+// ---------- test panel ----------
+function vPanel(){
+  const s=S.sim,c=S.cfg,r=evalSensors(s.top,s.mid,s.deep);
+  return `<h2>Test panel</h2><p class="pl">Prototype only. Sets what the device returns the next time you tap a Request button in the guide.</p>
+  <fieldset><legend>Scenarios</legend><div class="presets">${PRESETS.map(p=>`<button data-p="${p[0]}" class="${S.preset===p[0]?'on':''}">${p[0]}</button>`).join('')}</div></fieldset>
+  <fieldset><legend>Device check (all devices)</legend>
+   <div class="f"><label for="sd">Issue code in latest normal transmission</label><select id="sd" data-k="defect"><option value="">None</option>${DEFECTS.map(d=>`<option ${s.defect===d?'selected':''}>${d}</option>`).join('')}</select></div>
+   <p class="rule">Logged data is excluded. Any of these codes sends the installer to Technical Support, and Customer Success must approve the installation. The code itself is never shown to them.</p></fieldset>
+  <fieldset><legend>Signal (all devices)</legend>
+   <div class="f"><label for="ss">Signal strength (dBm)</label><input type="number" id="ss" data-k="sig" value="${s.sig}" step="1"><input type="range" aria-label="Signal strength" data-k="sig" min="-120" max="-50" value="${s.sig}"></div>
+   <label class="tog"><input type="checkbox" data-k="tx" ${s.tx?'checked':''}>Device responds to data requests</label><label class="tog"><input type="checkbox" data-k="gps" ${s.gps?'checked':''}>GPS location available</label>
+   <div class="f"><label for="ms">Minimum accepted signal</label><select id="ms" data-c="minSig">${[[-100,'Fair'],[-90,'Good'],[-80,'Very good']].map(([v,t])=>`<option value="${v}" ${c.minSig===v?'selected':''}>${t}</option>`).join('')}</select></div>
+   <p class="rule">Now: <b>${sigName(s.sig)}</b>. Poor &lt; −100, Fair −100 to −90, Good −90 to −80, Very good −80 to −70, Excellent &gt; −70. The minimum is not in the spec yet; Good is the prototype default.</p></fieldset>
+  <fieldset><legend>Soil sensors (FieldStation)</legend>
+   ${[['top','Top'],['mid','Middle'],['deep','Deep']].map(([k,t],j)=>`<div class="f"><label for="s_${k}">${t} sensor</label><input type="number" id="s_${k}" data-k="${k}" value="${s[k]}" step="100"></div>
+   <p class="rule">${r[j].lo!=null?`Range ${fmt(r[j].lo)} – ${fmt(r[j].hi)} · `:'Must be above 3,000 · '}<b style="color:${r[j].ok?'var(--green)':'var(--red)'}">${r[j].ok?'OK':'Check'}</b></p>`).join('')}
+   <p class="rule">All values above 3,000. Each sensor between 20% below and 10% above the one beneath it.</p></fieldset>
+  <fieldset><legend>Solar (PestTrap, PhenoCam, FlowMeter)</legend>
+   <div class="f"><label for="sv">Solar voltage (V)</label><input type="number" id="sv" data-k="solar" value="${s.solar}" step="0.1"></div>
+   <div class="f"><label for="mv">Minimum voltage</label><input type="number" id="mv" data-c="minSolar" value="${c.minSolar}" step="0.1"></div>
+   <p class="rule">The spec gives no voltage threshold; 5.0 V is a placeholder. Set the agreed value before field tests.</p></fieldset>
+  <fieldset><legend>Reset</legend><div style="margin-top:10px"><button class="btn alt sm" id="reset">Remove devices and reset</button></div></fieldset>`}
+function renderPanel(){const a=document.activeElement?.id;panel.innerHTML=vPanel();if(a)document.getElementById(a)?.focus()}
+panel.addEventListener('click',ev=>{
+  const p=ev.target.closest('[data-p]');
+  if(p){const pr=PRESETS.find(x=>x[0]===p.dataset.p);S.sim={...DEF_SIM,...pr[1]};S.preset=pr[0];afterSim();return}
+  if(ev.target.id==='reset'){S.devices=[];S.sim={...DEF_SIM};S.cfg={...DEF_CFG};S.preset='All good';S.view='field';S.g=null;S.sheet=null;save();renderPanel();render()}
+});
+panel.addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset.k){const k=t.dataset.k;S.sim[k]=t.type==='checkbox'?t.checked:t.tagName==='SELECT'?t.value:+t.value;S.preset=''}
+  else if(t.dataset.c){S.cfg[t.dataset.c]=+t.value}
+  else return;
+  afterSim()});
+panel.addEventListener('input',ev=>{const t=ev.target;if(t.type==='range'){S.sim.sig=+t.value;S.preset='';const n=document.getElementById('ss');if(n)n.value=t.value}});
+function afterSim(){save();renderPanel();render()}
+const pb=document.getElementById('pbtn');
+pb.onclick=()=>{const o=panel.classList.toggle('open');pb.textContent=o?'Close test panel':'Test panel'};
+renderPanel();render();
+}
+</script>
+</body>
+</html>
