@@ -371,9 +371,9 @@ function evalSensors(top,mid,deep){
     return r};
   return [mk('Top sensor',top,mid),mk('Middle sensor',mid,deep),mk('Deep sensor',deep,null)];
 }
-// FieldStation: signal first, then device (sensor) check. Others: device check, signal, mount, solar (+ pulse for FlowMeter).
-const stepsFor=d=>d.line==='flz'?['intro','signal','health','install','sensors','done']:d.line==='flw'?['intro','health','signal','mount','solar','pulse','done']:['intro','health','signal','mount','solar','done'];
-const STEPNAME={intro:'Before you start',health:'Device check',signal:'Signal check',install:'Install in the soil',mount:'Mount the device',sensors:'Sensor readings',solar:'Solar panel check',pulse:'Pulse test',done:'Summary'};
+// FieldStation: one transmission covers both signal and device (sensor) check, so they share one step. Others: device check, signal, mount, solar (+ pulse for FlowMeter).
+const stepsFor=d=>d.line==='flz'?['intro','check','install','sensors','done']:d.line==='flw'?['intro','health','signal','mount','solar','pulse','done']:['intro','health','signal','mount','solar','done'];
+const STEPNAME={intro:'Before you start',check:'Signal & device check',health:'Device check',signal:'Signal check',install:'Install in the soil',mount:'Mount the device',sensors:'Sensor readings',solar:'Solar panel check',pulse:'Pulse test',done:'Summary'};
 const ST={notverified:['Not verified',''],verified:['Verified','ok'],partial:['Partially verified','warn'],approval:['Awaiting approval','bad']};
 const status=d=>d.hist&&d.hist.length?d.hist[0].status:'notverified';
 const stChip=(st,xs)=>{const [t,c]=ST[st];return `<span class="chip ${c} ${xs?'xs':''}">${t}</span>`};
@@ -397,7 +397,7 @@ function vField(){
 
 function summary(d,r){
   const c={ok:'var(--green)',warn:'var(--orange)',bad:'var(--red)'};
-  return `<div class="res">${stepsFor(d).filter(k=>r[k]).map(k=>`<div><i style="display:flex;color:${c[r[k].lv]}">${I[r[k].lv]}</i><span><b>${STEPNAME[k]}</b><span class="g6">${esc(r[k].t)}</span></span></div>`).join('')}</div>`}
+  return `<div class="res">${Object.keys(r).filter(k=>STEPNAME[k]).map(k=>`<div><i style="display:flex;color:${c[r[k].lv]}">${I[r[k].lv]}</i><span><b>${STEPNAME[k]}</b><span class="g6">${esc(r[k].t)}</span></span></div>`).join('')}</div>`}
 
 function vDevice(){
   const d=S.devices[S.cur],st=status(d),ix=sigIdx(S.sim.sig);
@@ -433,6 +433,7 @@ function waitForData(kind){
   clearTimeout(S.g.t);S.g.req={phase:'wait'};S.g.ack=false;render();
   S.g.t=setTimeout(()=>{const s=S.sim,r={phase:'done',at:now(),ok:s.tx};
     if(kind==='health')r.defect=!!s.defect;
+    if(kind==='check'){r.sig=Math.round(s.sig+(Math.random()*2-1)*2);r.defect=!!s.defect}
     if(kind==='signal')r.sig=Math.round(s.sig+(Math.random()*2-1)*2);
     if(kind==='solar')r.v=jit(s.solar,.15);
     if(kind==='sensors')r.s=[s.top,s.mid,s.deep];
@@ -445,7 +446,7 @@ function finishRun(){const d=G(),v=Object.values(S.g.res);
 function vGuide(){
   const d=G(),ks=stepsFor(d),k=ks[S.g.step],n=ks.length-2;
   const bars=ks.slice(1,-1).map((_,j)=>`<i class="${j<S.g.step-1||k==='done'?'d':j===S.g.step-1?'c':''}"></i>`).join('');
-  const r=({intro:gIntro,health:gHealth,signal:gSignal,install:gTasks,mount:gTasks,sensors:gSensors,solar:gSolar,pulse:gPulse,done:gDone})[k](d);
+  const r=({intro:gIntro,check:gCheck,health:gHealth,signal:gSignal,install:gTasks,mount:gTasks,sensors:gSensors,solar:gSolar,pulse:gPulse,done:gDone})[k](d);
   return sbar+`<div class="top"><button class="ib" data-a="exit" aria-label="Close guide" style="margin-left:-8px">${I.x}</button><h1 style="font-size:18px;line-height:24px">Installation guide<span class="sub">${esc(d.model)} · Test NL Test PL</span></h1>${k==='done'?'':`<button class="ib s" data-a="support" aria-label="Contact Technical Support">${I.head}</button>`}</div>
   ${k!=='intro'?`<div class="prog">${bars}</div>`:''}
   <div class="content"><div class="shd"><small>${k==='intro'?'Get ready':k==='done'?'Finished':`Step ${S.g.step} of ${n}`}</small><h2>${STEPNAME[k]}</h2></div>${r.b}${r.f?`<div class="acts">${r.f}</div>`:''}</div>`}
@@ -485,7 +486,7 @@ function gHealth(d){
     f=`<button class="btn" data-a="support">Contact Technical Support</button><button class="ack ${S.g.ack?'on':''}" data-a="ack" aria-pressed="${S.g.ack}"><span class="ck">${S.g.ack?I.tick:''}</span><span>${ACK} I understand Customer Success must approve it.</span></button><button class="btn alt" data-a="forcebad" ${S.g.ack?'':'disabled'}>Continue without verification</button>`}
   else if(q){setRes('health','ok','Device check passed');res=ban('ok','Device check passed','The device is working and ready to install.');f=`<button class="btn" data-a="next">${nextLabel()}</button>`}
   return {b:`<p class="lead">We check the device for problems using the data it sends when you hold its button.</p>
-  ${pressBlock(d.line==='flz'?'Keep the device at the spot you chose, then send fresh data.':'Keep the device on, then send fresh data.')}${res}${q?`<p class="note">Checked: the device’s latest normal transmission, ${q.at}. Logged data is not used.</p>`:''}`,f}}
+  ${pressBlock('Keep the device on, then send fresh data.')}${res}${q?`<p class="note">Checked: the device’s latest normal transmission, ${q.at}. Logged data is not used.</p>`:''}`,f}}
 
 function meter(v){
   const ix=sigIdx(v),pct=Math.max(0,Math.min(100,(v+110)/50*100));
@@ -506,6 +507,26 @@ function gSignal(d){
   return {b:`<p class="lead">Find a spot in the field where the device can send data reliably. The signal must be at least <b style="font-weight:500;color:var(--ink)">${min}</b>.</p>
   ${blk('info','Choosing a spot',`<ul class="ul">${M(d).tips.map(t=>`<li>${t}</li>`).join('')}</ul>`)}
   ${pressBlock('Hold the device at the spot you’re considering. Try another spot if the signal is too weak.')}${data}${res}`,f}}
+
+function gCheck(d){
+  const q=done(),min=sigName(S.cfg.minSig);let data='',res='',f='';
+  const ackBtn=extra=>`<button class="ack ${S.g.ack?'on':''}" data-a="ack" aria-pressed="${S.g.ack}"><span class="ck">${S.g.ack?I.tick:''}</span><span>${ACK}${extra||''}</span></button><button class="btn ${extra?'alt':''}" data-a="forcecheck" ${S.g.ack?'':'disabled'}>Continue without verification</button>`;
+  if(q&&!q.ok){res=noData();f=ackBtn()+'<button class="btn ghost" data-a="support">Contact Technical Support</button>'}
+  if(q&&q.ok){
+    const v=q.sig,ix=sigIdx(v),sOk=v>=S.cfg.minSig,dOk=!q.defect;
+    const col=ix>=2?'var(--green)':ix===1?'var(--orange)':'var(--red)';
+    data=blk('data','Device data',`<div class="sub"><h3>Signal strength</h3><div class="sigv"><span class="v">${v}</span><span class="u">dBm</span><span class="bars">${[0,1,2,3,4].map(j=>`<i style="height:${20+j*20}%;${j<=ix?`background:${col}`:''}"></i>`).join('')}</span><b style="color:${col}">${sigName(v)}</b></div><p class="p14 g6" style="margin:0">${sigName(v)} means ${SIG[ix][1]} dBm</p>${meter(v)}</div>
+      <div class="sub"><h3>Device check</h3><div style="display:flex;align-items:center;gap:8px"><span style="display:flex;color:${dOk?'var(--green)':'var(--red)'}">${dOk?I.ok:I.bad}</span><b style="font-weight:500">${dOk?'Passed':'Issue found'}</b></div></div>`,`Received ${q.at}`);
+    if(!dOk)res+=ban('bad','Contact Technical Support before installing','We found something that needs a closer look before this device goes into the field. Our Customer Success team needs to approve the installation.');
+    res+=sOk?ban('ok',dOk?'Good spot':'Signal is good',`Signal is ${sigName(v).toLowerCase()}.${dOk?' You can install here.':''}`)
+      :ix>=1?ban('warn','Signal is too weak here',`Install where the signal is at least ${min}. Try moving a few metres, away from trees or buildings, or to slightly higher ground, then send fresh data again.`)
+      :ban('bad','No reliable signal here','Find another spot in the field, then send fresh data again.');
+    if(sOk&&dOk){setRes('signal','ok',`${sigName(v)} signal (${v} dBm)`);setRes('health','ok','Device check passed');f=`<button class="btn" data-a="next">Install at this spot</button>`}
+    else if(!dOk)f=`<button class="btn" data-a="support">Contact Technical Support</button>`+ackBtn(' I understand Customer Success must approve it.');
+    else f=ackBtn()+'<button class="btn ghost" data-a="support">Contact Technical Support</button>'}
+  return {b:`<p class="lead">One transmission from the device checks both its signal at this spot and the device itself. The signal must be at least <b style="font-weight:500;color:var(--ink)">${min}</b>.</p>
+  ${blk('info','Choosing a spot',`<ul class="ul">${M(d).tips.map(t=>`<li>${t}</li>`).join('')}</ul>`)}
+  ${pressBlock('Hold the device at the spot you’re considering. Try another spot if the signal is too weak.')}${data}${res}${q&&q.ok?`<p class="note">Device check uses this normal transmission, ${q.at}. Logged data is not used.</p>`:''}`,f}}
 
 function gTasks(d){
   const T=M(d).tasks,cnt=T.filter((_,j)=>S.g.tasks[j]).length,all=cnt===T.length,flz=d.line==='flz';
@@ -637,6 +658,11 @@ const A={
   ack:()=>{S.g.ack=!S.g.ack;render()},
   showack:()=>{S.g.showAck=true;render()},
   force:e=>{setRes(gKey(),'warn','Continued without verification: '+e.dataset.r);A.next()},
+  forcecheck:()=>{const q=S.g.req,why='Continued without verification: ';
+    if(!q.ok){setRes('signal','warn',why+'no data received');setRes('health','warn',why+'no data received')}
+    else{const v=q.sig;setRes('signal',v>=S.cfg.minSig?'ok':'warn',v>=S.cfg.minSig?`${sigName(v)} signal (${v} dBm)`:why+`${sigName(v)} signal (${v} dBm), below ${sigName(S.cfg.minSig)}`);
+      setRes('health',q.defect?'bad':'ok',q.defect?'Issue found. Continued without verification; Customer Success approval needed':'Device check passed')}
+    A.next()},
   forcebad:()=>{setRes('health','bad','Issue found. Continued without verification; Customer Success approval needed');A.next()},
   support:()=>{S.sheet={t:'support'};render()},
   call:()=>{S.sheet.opened='call';render()},
