@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Doktar installation guide prototype</title>
-<meta name="claude:search" content="Clickable prototype of an in-app, step-by-step IoT device installation guide for the Doktar agriculture app, styled after the Doktar App design system: white screens, black type and buttons, bottom sheets and tinted status chips. Testers add a FieldStation, PestTrap, PhenoCam or FlowMeter with dummy IDs, then walk through power-on, device check, location and signal, physical installation, soil sensor validation or solar voltage steps in one go. A side test panel simulates what the device reports.">
+<meta name="claude:search" content="Clickable prototype of an in-app, step-by-step IoT device installation guide for the Doktar agriculture app, styled after the Doktar App design system: white screens, black type and buttons, bottom sheets and tinted status chips. Testers add a FieldStation, PestTrap, PhenoCam or FlowMeter with dummy IDs, then walk through power-on, signal and device checks triggered by the device button, physical installation, soil sensor, solar voltage or water pulse checks, and can continue past a failed check by accepting responsibility. Each run is saved to a verification history. A side test panel simulates what the device reports.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -196,6 +196,19 @@ h1,h2,h3{margin:0;font-weight:500}
 .meter .seg i{height:6px;border-radius:3px}
 .meter .ml{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:6px;font-size:12px;line-height:16px;color:var(--g5);text-align:center}
 .meter .ml .cur{color:var(--ink);font-weight:500}
+.press{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--g50);margin:0 0 12px}
+.press .gb{width:44px;height:44px;border-radius:50%;background:#2DB36A;box-shadow:inset 0 -3px 0 #0003,0 0 0 4px #2DB36A33;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;flex:none}
+.ack{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:100%;text-align:left;font-size:14px;line-height:20px}
+.ack.on{border-color:var(--orange)}.ack.on .ck{background:var(--orange);border-color:var(--orange);color:#fff}
+.lnk{border:0;background:none;color:var(--ink);text-decoration:underline;font-size:14px;padding:8px 0;min-height:44px}
+.hist{margin-top:4px}
+.hist details{border-bottom:1px solid var(--line)}
+.hist details:last-child{border-bottom:0}
+.hist summary{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none;font-size:14px;line-height:20px}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary .when{flex:1}
+.hist .res{margin:0 0 12px}
+.res i{flex:none}
 .big{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:8px auto 16px}
 .big.ok{background:var(--greenBg);color:var(--green)}.big.bad{background:var(--redBg);color:var(--red)}
 </style>
@@ -248,7 +261,7 @@ h1,h2,h3{margin:0;font-weight:500}
 {
 const DEFECTS='AIR_TEMP_HUM_READ AIR_TEMP_LIMIT ACC_READ_FAIL SURFACE_TEMP_HUM_READ SURFACE_TEMP_LIMIT BATT_VOLT_CRITICAL PRO_VOLTAGE_ON PRO_VOLTAGE_OFF RAINDROP_READ WIND_SPEED_READ WIND_DIRECTION_READ LUX_INTENSITY_READ SOIL_VOLTAGE_ON SOIL_VOLTAGE_OFF SOIL_INNER_TEMP_HUM_READ SOIL_INNER_TEMP_LIMIT SOIL_MCU_READ SOIL_MCU2_READ SOIL_MOISTURE_READ SOIL_TEMP_READ PAPER_ROLL IMAGE_SENSOR_INIT IMAGE_SENSOR_CAPTURE IMAGE_SENSOR_EOI'.split(' ');
 
-// Instructions follow the installation guides and user manuals at doktarid.com.
+// Installation steps follow the guides and user manuals at doktarid.com, with corrections from the field teams.
 const MODELS={
   flz:{model:'FieldStation Pro',line:'flz',gen:'2.0.5',
     need:['Tripod','Auger with reduction adapter','Core drill','Cleaning tool','Tape measure','Bucket','Water, about 5.5 L','Hose or pouring vessel'],
@@ -270,7 +283,7 @@ const MODELS={
     tasks:[
       ['Fit the adhesive paper','Loosen the four screws on the bottom and lower the bottom plate. Place the adhesive paper on it, fit the plate back and tighten the screws.'],
       ['Hang the trap','Hang it from a fruit tree branch or a pole with the bracket, straight and secure. A tilted trap takes poorer photos.'],
-      ['Position the solar panel','Make sure the panel gets at least moderate sun.'],
+      ['Face the solar panel to the sun','The solar panel is built into one side of the trap. Turn the trap so that side faces the sun.'],
       ['Add the pheromone','Put the pheromone in the perforated basket or on top of the paper.']]},
   pstpro:{model:'PestTrap Pro',line:'pst',gen:'1.7.3',
     need:['The trap in its box, with the paper mechanism and roll attached','The pheromone'],
@@ -279,18 +292,17 @@ const MODELS={
     tasks:[
       ['Check the paper mechanism','The mechanism comes attached with the paper roll inside. Make sure its cable is in the socket on the back.'],
       ['Hang the trap','Hang it from a fruit tree branch or a pole with the bracket, straight and secure. A tilted trap takes poorer photos.'],
-      ['Position the solar panel','Place the panel side up, facing the sun.'],
+      ['Face the solar panel to the sun','The solar panel is built into one side of the trap. Turn the trap so that side faces the sun.'],
       ['Add the pheromone','Put the pheromone in the perforated basket.']]},
   phc:{model:'PhenoCam',line:'phc',gen:'1.7.2',
-    need:['The camera','Its mounting hardware','A wall or pole to mount it on'],
+    need:['Everything in the box, including the mounting hardware','A wall or pole to mount it on'],
     power:'Press and hold the power button for 5 seconds until the device powers on.',
     tips:['Choose a spot where the solar panel will have a clear view of the sun.'],
     tasks:[
       ['Adjust the solar panel','Rotate the panel toward the direction that gets the most daytime sun, then lock it in place.'],
-      ['Mount the device','Secure it to a wall or pole with the provided mounting hardware. It should be firmly fixed and straight.'],
-      ['Check for shade','Make sure trees, buildings or other objects don’t shade the panel.']]},
+      ['Mount the device','Secure it to a wall or pole with the provided mounting hardware. It should be firmly fixed and straight.']]},
   flw:{model:'FlowMeter',line:'flw',gen:'1.1.0',
-    need:['The device','A stable pole or bracket'],
+    need:['The device','A stable pole or bracket','Access to the water valve'],
     power:'Press and hold the button for 5 seconds. The button lights green when the device is on.',
     tips:['Choose a stable spot where the solar panel won’t be shaded.'],
     tasks:[
@@ -298,10 +310,10 @@ const MODELS={
       ['Adjust the solar panel','Rotate the panel toward the direction that gets the most sunlight during the day.'],
       ['Check for shade','Keep the panel clear of shade from trees, plants or other structures.']]}
 };
-const DEF_SIM={sig:-78,tx:true,gps:true,defect:'',top:6100,mid:6800,deep:7400,solar:6.2};
+const DEF_SIM={sig:-78,tx:true,defect:'',top:6100,mid:6800,deep:7400,solar:6.2,pulse:42};
 const DEF_CFG={minSig:-90,minSolar:5.0};
-const PRESETS=[['All good',{}],['Weak signal',{sig:-95}],['No signal',{sig:-108}],['No response',{tx:false}],['No GPS fix',{gps:false}],['Device issue',{defect:'SOIL_MOISTURE_READ'}],['Top sensor off',{top:4200}],['Middle sensor off',{mid:9200}],['Readings under 3,000',{mid:2900,top:2600}],['Low solar',{solar:3.1}]];
-const KEY='dk-guide-proto-v3';
+const PRESETS=[['All good',{}],['Weak signal',{sig:-95}],['No signal',{sig:-108}],['No data',{tx:false}],['Device issue',{defect:'SOIL_MOISTURE_READ'}],['Top sensor off',{top:4200}],['Middle sensor off',{mid:9200}],['Readings under 3,000',{mid:2900,top:2600}],['Low solar',{solar:3.1}],['No pulse',{pulse:0}]];
+const KEY='dk-guide-proto-v4';
 const REG={};
 let S={view:'field',devices:[],cur:null,sheet:null,g:null,sim:{...DEF_SIM},cfg:{...DEF_CFG},preset:'All good'};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.devices=o.devices||[];S.sim={...DEF_SIM,...o.sim};S.cfg={...DEF_CFG,...o.cfg};S.preset=o.preset||''}}catch(e){}
@@ -309,12 +321,13 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({devices:S.devices,s
 const app=document.getElementById('app'),panel=document.getElementById('panel');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('en-US');
-const short=a=>a;
 // Dummy IDs use their own clearly fake format (DEMO-<model>-<3 digits>), unlike real Asset, Production or Display IDs.
 const CODE={flz:'FS',pst:'PT',pstpro:'PTP',phc:'PC',flw:'FM'};
 const rnd=()=>String(100+Math.floor(Math.random()*900));
 const genId=mk=>`DEMO-${CODE[mk]}-${rnd()}`;
 const M=d=>MODELS[d.mk];
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const stamp=()=>new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
 const sv=(p,w=24)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={
@@ -335,7 +348,7 @@ const I={
   info:'<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6M12 7.5v.5" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
 const sigIcon=n=>`<svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor">${[0,1,2,3].map(j=>`<rect x="${j*3.6}" y="${9-j*3}" width="2.4" height="${3+j*3}" rx="1" opacity="${j<n?1:.25}"/>`).join('')}</svg>`;
-// Official device icons, exported as SVG from the Doktar App Figma file (Account > Devices).
+
 const ICONS={
   flz:['0 0 19 24','<path d="M13.626 22.5938C13.6258 23.3731 12.9942 24.0047 12.2148 24.0049H6.56738C5.788 24.0047 5.15548 23.3731 5.15527 22.5938V14.9863H13.626V22.5938ZM15.6016 8.4707L18.502 12.7871C19.1317 13.7249 18.4597 14.9862 17.3301 14.9863H13.626V14.123C13.626 13.3435 12.9944 12.7111 12.2148 12.7109H6.56738C5.78787 12.7112 5.15527 13.3435 5.15527 14.123V14.9863H1.41309C0.291512 14.9858 -0.381625 13.7395 0.232422 12.8008L3.06543 8.4707H15.6016ZM13.54 0.00195312C14.0102 0.00208022 14.4478 0.236691 14.71 0.626953L18.502 6.27148C19.132 7.20934 18.4599 8.4707 17.3301 8.4707H15.6016L14.709 7.14258C14.4467 6.75239 14.0092 6.51762 13.5391 6.51758C10.8948 6.51733 6.78965 6.51622 5.10547 6.51562C4.62913 6.51561 4.18758 6.75569 3.92676 7.1543L3.06543 8.4707H1.41406C0.291965 8.4707 -0.381973 7.22411 0.232422 6.28516L3.92773 0.638672C4.18858 0.240194 4.62922 -1.1481e-05 5.10547 0C6.7898 0.00059079 10.8958 0.00170835 13.54 0.00195312Z" fill="currentColor"/>'],
   flw:['0 0 20 24','<path d="M19.5 0.0338063V0H0V19.2857H0.000313097C0.019665 15.0231 0.935327 10.4596 2.53399 7.84362C4.15622 5.18905 6.40237 3.42076 8.8298 2.25842C12.3835 0.556765 16.3829 0.137215 19.5 0.0338063Z" fill="currentColor"/><path d="M4.9798 12.8129C6.32221 11.3797 7.88595 10.3151 9.53259 9.53033C12.8249 7.96132 16.5008 7.49639 19.5 7.35877V4.04937C16.6766 4.15226 13.4567 4.52252 10.6882 5.84818C8.87413 6.71681 7.28319 7.98633 6.12869 9.87552C5.6845 10.6024 5.2934 11.6214 4.9798 12.8129Z" fill="currentColor"/><path d="M14.5167 24H4.86604C4.87131 20.3521 5.63052 19.1101 6.74126 17.2929C6.76856 17.2483 6.79608 17.2033 6.82379 17.1579C7.9767 15.2695 9.56546 14.0038 11.3782 13.1399C13.9233 11.927 16.8488 11.5251 19.5 11.392V19.2857H14.5167V24Z" fill="currentColor"/>'],
@@ -343,6 +356,7 @@ const ICONS={
   pst:['0 0 32 24','<path d="M8.98684 3.38571e-07C11.5583 0.00166411 17.9475 0.00558575 22.0352 0.0062668C22.7091 0.00637908 23.3087 0.427619 23.5396 1.06073L31.1204 21.8465C31.502 22.8928 30.7273 24 29.6136 24H1.60526C0.497266 24 -0.277006 22.9033 0.0938655 21.8592L7.47949 1.06708C7.70685 0.427014 8.30759 -0.000439145 8.98684 3.38571e-07ZM12.9712 6.07627L13.9813 5.0662L15.6192 6.70408L17.257 5.0662L18.2671 6.07627L16.3335 8.00992V8.42847H18.2378L20.9053 6.42784L21.7619 7.57185L18.7149 9.85708H16.3335V11.2857H19.3595L22.3674 12.7896L21.7284 14.0676L19.0219 12.7143H16.3335V14.2992L18.8963 14.9395L21.1913 18.0005L20.0473 18.8571L18.0564 16.2035L16.3335 15.7724V19.1431H14.9048V15.7724L13.1819 16.2035L11.191 18.8571L10.047 18.0005L12.342 14.9395L14.9048 14.2992V12.7143H12.2164L9.50988 14.0676L8.87091 12.7896L11.8788 11.2857H14.9048V9.85708H12.5234L9.47639 7.57185L10.333 6.42784L13.0005 8.42847H14.9048V8.00992L12.9712 6.07627Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>']
 };
 const devIcon=(l,w=26)=>{const [vb,p]=ICONS[l];return `<svg width="${w}" height="${w}" viewBox="${vb}" fill="none" aria-hidden="true">${p}</svg>`};
+
 
 // ---------- rules (technical specification) ----------
 const SIG=[['Poor','below −100'],['Fair','−100 to −90'],['Good','−90 to −80'],['Very good','−80 to −70'],['Excellent','above −70']];
@@ -357,17 +371,19 @@ function evalSensors(top,mid,deep){
     return r};
   return [mk('Top sensor',top,mid),mk('Middle sensor',mid,deep),mk('Deep sensor',deep,null)];
 }
-const stepsFor=l=>l==='flz'?['intro','health','signal','install','sensors','done']:['intro','health','signal','mount','solar','done'];
-const STEPNAME={intro:'Before you start',health:'Device check',signal:'Location & signal',install:'Install in the soil',mount:'Mount the device',sensors:'Sensor readings',solar:'Solar panel check',done:'Summary'};
-const ST={none:['Not installed',''],verified:['Verified','ok'],support:['Support contacted','warn'],approval:['Awaiting approval','bad']};
-const stChip=(d,xs)=>{const [t,c]=ST[d.inst.state];return `<span class="chip ${c} ${xs?'xs':''}">${t}</span>`};
-const stColor={none:'var(--g5)',verified:'var(--green)',support:'var(--orange)',approval:'var(--red)'};
+// FieldStation: signal first, then device (sensor) check. Others: device check, signal, mount, solar (+ pulse for FlowMeter).
+const stepsFor=d=>d.line==='flz'?['intro','signal','health','install','sensors','done']:d.line==='flw'?['intro','health','signal','mount','solar','pulse','done']:['intro','health','signal','mount','solar','done'];
+const STEPNAME={intro:'Before you start',health:'Device check',signal:'Signal check',install:'Install in the soil',mount:'Mount the device',sensors:'Sensor readings',solar:'Solar panel check',pulse:'Pulse test',done:'Summary'};
+const ST={notverified:['Not verified',''],verified:['Verified','ok'],partial:['Partially verified','warn'],approval:['Awaiting approval','bad']};
+const status=d=>d.hist&&d.hist.length?d.hist[0].status:'notverified';
+const stChip=(st,xs)=>{const [t,c]=ST[st];return `<span class="chip ${c} ${xs?'xs':''}">${t}</span>`};
+const stColor={notverified:'var(--g5)',verified:'var(--green)',partial:'var(--orange)',approval:'var(--red)'};
 
 // ---------- screens ----------
 const sbar=`<div class="sbar" aria-hidden="true"><span>12:08</span><span style="display:flex;gap:6px;align-items:center">${sigIcon(4)}<svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="currentColor"/></svg></span></div>`;
 
 function vField(){
-  const rows=S.devices.map((d,i)=>`<button class="dr" data-a="dev" data-i="${i}"><span class="tile">${devIcon(d.line)}</span><span><span class="nm">${esc(d.model)}</span><br><span class="id">${esc(short(d.asset))}</span></span><span class="st" style="color:${stColor[d.inst.state]}">${ST[d.inst.state][0]}</span><span class="g5" style="display:flex">${I.chev}</span></button>`).join('');
+  const rows=S.devices.map((d,i)=>{const st=status(d);return `<button class="dr" data-a="dev" data-i="${i}"><span class="tile">${devIcon(d.line)}</span><span><span class="nm">${esc(d.model)}</span><br><span class="id">${esc(d.asset)}</span></span><span class="st" style="color:${stColor[st]}">${ST[st][0]}</span><span class="g5" style="display:flex">${I.chev}</span></button>`}).join('');
   return sbar+`<div class="content" style="padding-top:0">
     <div class="hero sat"><div class="poly"></div><button class="bk" aria-label="Back" tabindex="-1">${I.back}</button><button class="som" tabindex="-1">Show on map</button></div>
     <div class="ttl"><span class="dot"></span><h1>Test NL Test PL</h1><span class="ib">${I.more}</span></div>
@@ -379,156 +395,182 @@ function vField(){
     ${rows||'<div class="empty">No devices on this field yet. Tap + to add one.</div>'}
   </div>`}
 
-function summary(line,r){
+function summary(d,r){
   const c={ok:'var(--green)',warn:'var(--orange)',bad:'var(--red)'};
-  return `<div class="res">${stepsFor(line).filter(k=>r[k]).map(k=>`<div><i style="display:flex;color:${c[r[k].lv]}">${I[r[k].lv]}</i><span><b>${STEPNAME[k]}</b><span class="g6">${esc(r[k].t)}</span></span></div>`).join('')}</div>`}
+  return `<div class="res">${stepsFor(d).filter(k=>r[k]).map(k=>`<div><i style="display:flex;color:${c[r[k].lv]}">${I[r[k].lv]}</i><span><b>${STEPNAME[k]}</b><span class="g6">${esc(r[k].t)}</span></span></div>`).join('')}</div>`}
 
 function vDevice(){
-  const d=S.devices[S.cur],st=d.inst.state,ix=sigIdx(S.sim.sig);
-  const msg={none:'Follow the guide on site, from turning the device on to confirming it sends sensible data. Finish it in one go: if you leave, you start again from the beginning.',verified:'All checks passed. Run the guide again if the device is moved.',support:'Technical Support was contacted during the last run. Run the guide again once the issue is solved.',approval:'Technical Support has been contacted. Our Customer Success team needs to approve this installation.'}[st];
+  const d=S.devices[S.cur],st=status(d),ix=sigIdx(S.sim.sig);
+  const msg={notverified:'Verification is optional. The guide takes you through installing the device and checks each step on site.',verified:'The last run checked every step successfully.',partial:'In the last run, some steps couldn’t be verified and the installer chose to continue.',approval:'The last run found an issue on the device. Our Customer Success team needs to approve this installation.'}[st];
+  const hist=(d.hist||[]).map((h,j)=>`<details ${j===0?'open':''}><summary><span class="when">${esc(h.at)}${j===0?' <span class="g5">· Latest</span>':''}</span>${stChip(h.status,true)}</summary>${summary(d,h.res)}</details>`).join('');
   return sbar+`<div class="top"><button class="ib" data-a="home" aria-label="Back" style="margin-left:-8px">${I.back}</button><h1>${esc(d.model)}</h1><span class="chip ok">Active</span><span class="ib">${I.more}</span></div>
   <div class="content">
     <div class="mapc sat"><div class="halo"></div><div class="pin">${devIcon(d.line,18)}</div><div class="mb">${I.map}</div></div>
     <div class="card" style="display:flex;gap:8px;align-items:flex-start"><span class="g6" style="display:flex">${I.pin}</span><span class="p14"><b style="font-weight:500">Test NL Test PL</b> <span class="g5">(Netherlands)</span><br><span class="g6">Sugar Beet · 3.29 ha</span></span></div>
-    <div class="card"><div style="display:flex;align-items:center;gap:8px"><span style="display:flex">${I.info}</span><b style="font-weight:500;flex:1">Installation</b>${stChip(d)}</div>
+    <div class="card"><div style="display:flex;align-items:center;gap:8px"><span style="display:flex">${I.info}</span><b style="font-weight:500;flex:1">Installation verification</b>${stChip(st)}</div>
       <p class="p14 g6" style="margin:8px 0 16px">${msg}</p>
-      <button class="btn" data-a="start">${st==='none'?'Start installation guide':'Run guide again'}</button>
-      ${d.inst.res&&Object.keys(d.inst.res).length?`<div class="p14 g6" style="margin-top:16px">Last results</div>${summary(d.line,d.inst.res)}`:''}</div>
+      <button class="btn" data-a="start">${st==='notverified'?'Start installation guide':'Run guide again'}</button>
+      ${st==='notverified'?'':'<p class="hint" style="margin-top:8px">Moved the device within the field? Run the guide again at the new spot.</p>'}</div>
+    <div class="card"><b style="font-weight:500;font-size:18px">Verification history</b>
+      ${hist?`<div class="hist">${hist}</div>`:'<p class="p14 g6" style="margin:8px 0 0">No verification runs yet.</p>'}</div>
     <div class="card"><b style="font-weight:500;font-size:18px">Detail</b>
       <div class="dl"><div><span>Device:</span><span class="chip ok xs">On</span></div>
       <div><span>Network:</span><span>${sigName(S.sim.sig)}</span><span class="chip xs ${ix>=2?'ok':ix===1?'warn':'bad'}">${sigIcon(ix)}</span></div>
-      <div><span>Issues:</span>${st==='support'||st==='approval'?'<span class="chip xs" style="background:var(--card);border:1px solid var(--line);color:var(--ink)">Installation Issues</span>':'<span>None</span>'}</div></div></div>
+      <div><span>Issues:</span>${st==='partial'||st==='approval'?'<span class="chip xs" style="background:var(--card);border:1px solid var(--line);color:var(--ink)">Installation Issues</span>':'<span>None</span>'}</div></div></div>
     <div class="card"><b style="font-weight:500;font-size:18px">Info</b>
       <div class="kv" style="margin-top:4px"><span>Asset ID</span><span>${esc(d.asset)}</span></div><div class="kv"><span>Display ID</span><span>${esc(d.display)}</span></div><div class="kv"><span>Generation</span><span>${esc(d.gen)}</span></div></div>
   </div>`}
 
 // ---------- guide: one run, no resume ----------
-function startGuide(i){S.cur=i;S.g={i,step:0,phase:'ready',tasks:{},res:{},on:false,support:false};S.view='guide';S.sheet=null;S.g.req=null;render()}
+function startGuide(i){S.cur=i;S.g={i,step:0,on:false,tasks:{},res:{},ack:false,showAck:false,req:null,flow:false,closed:false};S.view='guide';S.sheet=null;render()}
 const G=()=>S.devices[S.g.i];
-const gKey=()=>stepsFor(G().line)[S.g.step];
+const gKey=()=>stepsFor(G())[S.g.step];
 const setRes=(k,lv,t)=>{S.g.res[k]={lv,t}};
-function go(n){clearTimeout(S.g.t);S.g.step=n;S.g.req=null;S.g.tasks={};render();app.querySelector('.content')?.scrollTo(0,0)}
-const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function go(n){clearTimeout(S.g.t);Object.assign(S.g,{step:n,req:null,tasks:{},ack:false,showAck:false,flow:false,closed:false});render();app.querySelector('.content')?.scrollTo(0,0)}
 const jit=(v,a)=>Math.round((v+(Math.random()*2-1)*a)*10)/10;
-// Data is requested from the device; nothing streams live.
-function request(kind){
-  clearTimeout(S.g.t);S.g.req={phase:'load'};render();
-  S.g.t=setTimeout(()=>{const s=S.sim,r={phase:'done',at:now(),ok:kind==='health'?true:s.tx};
+// The app can't ask the device for data. The installer holds the green button for 5 s; the app then waits for that transmission.
+function waitForData(kind){
+  clearTimeout(S.g.t);S.g.req={phase:'wait'};S.g.ack=false;render();
+  S.g.t=setTimeout(()=>{const s=S.sim,r={phase:'done',at:now(),ok:s.tx};
     if(kind==='health')r.defect=!!s.defect;
-    if(kind==='signal'){r.sig=Math.round(s.sig+(Math.random()*2-1)*2);r.gps=s.gps?{lat:(52.34572+(Math.random()-.5)*.0006).toFixed(5),lon:(6.59769+(Math.random()-.5)*.0006).toFixed(5)}:null}
+    if(kind==='signal')r.sig=Math.round(s.sig+(Math.random()*2-1)*2);
     if(kind==='solar')r.v=jit(s.solar,.15);
     if(kind==='sensors')r.s=[s.top,s.mid,s.deep];
-    S.g.req=r;render()},kind==='sensors'?2400:1800)}
-function finishRun(state){const d=G();d.inst={state,res:{...S.g.res}};save();go(stepsFor(d.line).length-1)}
+    if(kind==='pulse')r.p=s.pulse>0?Math.max(1,Math.round(s.pulse+(Math.random()*2-1)*3)):0;
+    S.g.req=r;render()},2400)}
+function finishRun(){const d=G(),v=Object.values(S.g.res);
+  const st=v.some(r=>r.lv==='bad')?'approval':v.some(r=>r.lv==='warn')?'partial':'verified';
+  d.hist=[{at:stamp(),status:st,res:{...S.g.res}},...(d.hist||[])];save();go(stepsFor(d).length-1)}
 
 function vGuide(){
-  const d=G(),ks=stepsFor(d.line),k=ks[S.g.step],n=ks.length-2;
+  const d=G(),ks=stepsFor(d),k=ks[S.g.step],n=ks.length-2;
   const bars=ks.slice(1,-1).map((_,j)=>`<i class="${j<S.g.step-1||k==='done'?'d':j===S.g.step-1?'c':''}"></i>`).join('');
-  const r=({intro:gIntro,health:gHealth,signal:gSignal,install:gTasks,mount:gTasks,sensors:gSensors,solar:gSolar,done:gDone})[k](d);
+  const r=({intro:gIntro,health:gHealth,signal:gSignal,install:gTasks,mount:gTasks,sensors:gSensors,solar:gSolar,pulse:gPulse,done:gDone})[k](d);
   return sbar+`<div class="top"><button class="ib" data-a="exit" aria-label="Close guide" style="margin-left:-8px">${I.x}</button><h1 style="font-size:18px;line-height:24px">Installation guide<span class="sub">${esc(d.model)} · Test NL Test PL</span></h1>${k==='done'?'':`<button class="ib s" data-a="support" aria-label="Contact Technical Support">${I.head}</button>`}</div>
   ${k!=='intro'?`<div class="prog">${bars}</div>`:''}
   <div class="content"><div class="shd"><small>${k==='intro'?'Get ready':k==='done'?'Finished':`Step ${S.g.step} of ${n}`}</small><h2>${STEPNAME[k]}</h2></div>${r.b}${r.f?`<div class="acts">${r.f}</div>`:''}</div>`}
 
 const ban=(lv,title,text)=>`<div class="ban ${lv}">${I[lv]}<div><b>${title}</b>${text?`<p>${text}</p>`:''}</div></div>`;
-// Three block types keep information, actions and device data apart.
-const BI={info:I.info,todo:sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',20),data:sv('<path d="M3 12h4l3-7 4 14 3-7h4"/>',20)};
+const BI={todo:sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',20)};
 const blk=(type,label,inner,right)=>`<div class="blk ${type}"><div class="bh">${type==='todo'?BI.todo:''}<span>${label}</span>${right?(right.startsWith('<')?right:`<span class="t">${right}</span>`):''}</div>${inner}</div>`;
-const reqBtn=(label)=>{const q=S.g.req;return q&&q.phase==='load'?`<div class="reqw"><span class="spin sm"></span>Waiting for the device to respond…</div>`:`<button class="btn alt sm" data-a="req">${q?'Request again':label}</button>`};
+const isLast=()=>S.g.step===stepsFor(G()).length-2;
+const nextLabel=()=>isLast()?'Finish':'Continue';
 const done=()=>S.g.req&&S.g.req.phase==='done'?S.g.req:null;
-const noResp=()=>ban('bad','No response from the device','Check that the device is on. If it is, move to another spot and request again.');
+const noData=()=>ban('bad','No data received','Make sure the device is on, then hold the green button for 5 seconds again and wait.');
+// To-do block for steps that need fresh data from the device.
+function pressBlock(intro){
+  const q=S.g.req;
+  const act=q&&q.phase==='wait'?`<div class="reqw"><span class="spin sm"></span>Waiting for data from the device…</div>`:`<button class="btn alt sm" data-a="req">${q?'I held the button again':'I held the button'}</button>`;
+  return blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">${intro}</p><div class="press"><span class="gb">5 s</span><span class="p14"><b style="font-weight:500">Press and hold the green button on the device for 5 seconds.</b><br><span class="g6">The device then sends new data. It can take a moment to arrive.</span></span></div>${act}`)}
+// Acknowledgment: the installer can continue a step that couldn't be verified, taking responsibility.
+const ACK='I understand this step couldn’t be verified. I’m continuing at my own discretion and take responsibility for this installation.';
+function failFoot(reason,blocked){
+  return `<button class="ack ${S.g.ack?'on':''}" data-a="ack" aria-pressed="${S.g.ack}"><span class="ck">${S.g.ack?I.tick:''}</span><span>${ACK}</span></button>
+  <button class="btn" data-a="force" data-r="${esc(reason)}" ${S.g.ack&&!blocked?'':'disabled'}>Continue without verification</button>
+  <button class="btn ghost" data-a="support">Contact Technical Support</button>`}
 
 function gIntro(d){
-  const m=M(d),ks=stepsFor(d.line).slice(1,-1);
-  return {b:`<p class="lead">This guide takes you through installing the device and checks it at each step. Finish it in one go: if you leave, you start again from the beginning, because checks like signal strength only hold for the spot you tested.</p>
+  const m=M(d),ks=stepsFor(d).slice(1,-1);
+  return {b:`<p class="lead">This guide takes you through installing the device and checks it at each step. Verification is optional, but a verified installation gives more reliable data. Finish the guide in one go: if you leave, you start again from the beginning.</p>
   ${blk('info','What you’ll need',`<div class="tags">${m.need.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`)}
   ${blk('info','Steps to install',`<ol class="tl">${ks.map(k=>`<li>${STEPNAME[k]}</li>`).join('')}</ol>`)}
   ${blk('todo','Turn on the device',`<p class="p14 g6" style="margin:0">${m.power}</p>
    <button class="confirm ${S.g.on?'on':''}" data-a="on" aria-pressed="${S.g.on}"><span>The device is on</span><span class="ck">${S.g.on?I.tick:''}</span></button>`,'<span class="chip xs req">Required</span>')}`,
   f:`<button class="btn" data-a="next" ${S.g.on?'':'disabled'}>Start</button>${S.g.on?'':'<p class="hint">Turn the device on and confirm to start.</p>'}`}}
 
-function gHealth(){
-  const q=done();let res='';
-  if(q){setRes('health',q.defect?'bad':'ok',q.defect?'Technical Support needed before installation':'Device check passed');
-    res=q.defect?ban('bad','Contact Technical Support before installing','We found something that needs a closer look before this device goes into the field. Our Customer Success team will approve the installation once it is checked.')
-      :ban('ok','Device check passed','The device is working and ready to install.');
-    res+=`<p class="note">Checked: the device’s latest live transmission, ${q.at}.</p>`}
-  return {b:`<p class="lead">Before installing, we check the device for problems using its latest live transmission.</p>
-  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">Keep the device on, then run the check.</p>${q&&!q.defect?'':reqBtn('Run device check')}`)}${res}`,
-  f:q?(q.defect?`<button class="btn" data-a="support">Contact Technical Support</button>`:`<button class="btn" data-a="next">Continue</button>`):''}}
+function gHealth(d){
+  const q=done();let res='',f='';
+  if(q&&!q.ok){res=noData();f=failFoot('No data received for the device check')}
+  else if(q&&q.defect){res=ban('bad','Contact Technical Support before installing','We found something that needs a closer look before this device goes into the field. Our Customer Success team needs to approve the installation.');
+    f=`<button class="btn" data-a="support">Contact Technical Support</button><button class="ack ${S.g.ack?'on':''}" data-a="ack" aria-pressed="${S.g.ack}"><span class="ck">${S.g.ack?I.tick:''}</span><span>${ACK} I understand Customer Success must approve it.</span></button><button class="btn alt" data-a="forcebad" ${S.g.ack?'':'disabled'}>Continue without verification</button>`}
+  else if(q){setRes('health','ok','Device check passed');res=ban('ok','Device check passed','The device is working and ready to install.');f=`<button class="btn" data-a="next">${nextLabel()}</button>`}
+  return {b:`<p class="lead">We check the device for problems using the data it sends when you hold its button.</p>
+  ${pressBlock(d.line==='flz'?'Keep the device at the spot you chose, then send fresh data.':'Keep the device on, then send fresh data.')}${res}${q?`<p class="note">Checked: the device’s latest normal transmission, ${q.at}. Logged data is not used.</p>`:''}`,f}}
 
 function meter(v){
   const ix=sigIdx(v),pct=Math.max(0,Math.min(100,(v+110)/50*100));
   const cols=['var(--red)','var(--orange)','var(--green)','var(--green)','var(--green)'];
   return `<div class="meter" aria-hidden="true"><span class="mk" style="left:${pct}%"></span><div class="seg">${SIG.map((_,j)=>`<i style="background:${j===ix?cols[j]:'var(--line)'}"></i>`).join('')}</div>
-  <div class="ml">${SIG.map((s,j)=>`<span class="${j===ix?'cur':''}">${s[0]}</span>`).join('')}</div></div>
-`}
+  <div class="ml">${SIG.map((s,j)=>`<span class="${j===ix?'cur':''}">${s[0]}</span>`).join('')}</div></div>`}
 
 function gSignal(d){
-  const q=done(),min=sigName(S.cfg.minSig);let data='',res='',ok=false;
-  if(q&&!q.ok)res=noResp();
+  const q=done(),min=sigName(S.cfg.minSig);let data='',res='',f='';
+  if(q&&!q.ok){res=noData();f=failFoot('No signal data received')}
   if(q&&q.ok){
-    const v=q.sig,ix=sigIdx(v);ok=v>=S.cfg.minSig;
+    const v=q.sig,ix=sigIdx(v),ok=v>=S.cfg.minSig;
     const col=ix>=2?'var(--green)':ix===1?'var(--orange)':'var(--red)';
-    data=blk('data','Device data',`
-      <div class="sub"><h3>Location (from the device’s GPS)</h3>${q.gps?`<div class="mapc sat sm"><div class="pin">${devIcon(d.line,16)}</div></div><p class="p14" style="margin:8px 0 0">${q.gps.lat}° N, ${q.gps.lon}° E</p>`:'<p class="p14 g6" style="margin:0">Location not available yet. The GPS may need a clear view of the sky; request again in a moment.</p>'}</div>
-      <div class="sub"><h3>Signal strength</h3><div class="sigv"><span class="v">${v}</span><span class="u">dBm</span><span class="bars">${[0,1,2,3,4].map(j=>`<i style="height:${20+j*20}%;${j<=ix?`background:${col}`:''}"></i>`).join('')}</span><b style="color:${col}">${sigName(v)}</b></div><p class="p14 g6" style="margin:0">${sigName(v)} means ${SIG[ix][1]} dBm</p>${meter(v)}</div>`,`Received ${q.at}`);
-    res=ok?ban('ok','Good spot',`Signal is ${sigName(v).toLowerCase()} and the device is sending data. You can install here.`)
-      :ix>=1?ban('warn','Signal is too weak here',`Install where the signal is at least ${min}. Try moving a few metres, away from trees or buildings, or to slightly higher ground, then request again.`)
-      :ban('bad','No reliable signal here','Find another spot in the field, then request again.');
-    if(ok)setRes('signal','ok',`${sigName(v)} signal (${v} dBm)${q.gps?`, GPS ${q.gps.lat}, ${q.gps.lon}`:''}`)}
+    data=blk('data','Device data',`<div class="sub"><h3>Signal strength</h3><div class="sigv"><span class="v">${v}</span><span class="u">dBm</span><span class="bars">${[0,1,2,3,4].map(j=>`<i style="height:${20+j*20}%;${j<=ix?`background:${col}`:''}"></i>`).join('')}</span><b style="color:${col}">${sigName(v)}</b></div><p class="p14 g6" style="margin:0">${sigName(v)} means ${SIG[ix][1]} dBm</p>${meter(v)}</div>`,`Received ${q.at}`);
+    if(ok){setRes('signal','ok',`${sigName(v)} signal (${v} dBm)`);res=ban('ok','Good spot',`Signal is ${sigName(v).toLowerCase()}. You can install here.`);f=`<button class="btn" data-a="next">Install at this spot</button>`}
+    else{res=ix>=1?ban('warn','Signal is too weak here',`Install where the signal is at least ${min}. Try moving a few metres, away from trees or buildings, or to slightly higher ground, then send fresh data again.`):ban('bad','No reliable signal here','Find another spot in the field, then send fresh data again.');
+      f=failFoot(`${sigName(v)} signal (${v} dBm), below ${min}`)}}
   return {b:`<p class="lead">Find a spot in the field where the device can send data reliably. The signal must be at least <b style="font-weight:500;color:var(--ink)">${min}</b>.</p>
   ${blk('info','Choosing a spot',`<ul class="ul">${M(d).tips.map(t=>`<li>${t}</li>`).join('')}</ul>`)}
-  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">Hold the device at the spot you’re considering, then request its location and signal. Try another spot if the signal is too weak.</p>${reqBtn('Request location & signal')}`)}
-  ${data}${res}`,
-  f:q?`<button class="btn" data-a="sigok" ${ok?'':'disabled'}>Install at this location</button>${ok?'':`<button class="btn ghost" data-a="support">Contact Technical Support</button>`}`:''}}
+  ${pressBlock('Hold the device at the spot you’re considering. Try another spot if the signal is too weak.')}${data}${res}`,f}}
 
 function gTasks(d){
-  const T=M(d).tasks,all=T.every((_,j)=>S.g.tasks[j]),flz=d.line==='flz';
+  const T=M(d).tasks,cnt=T.filter((_,j)=>S.g.tasks[j]).length,all=cnt===T.length,flz=d.line==='flz';
+  let f=`<button class="btn" data-a="tasksok" ${all?'':'disabled'}>Continue</button>`;
+  if(!all)f+=S.g.showAck?failFoot(`${cnt} of ${T.length} installation steps done`):'<button class="lnk" data-a="showack">Couldn’t complete every step?</button>';
   return {b:`<p class="lead">${flz?'Install FieldStation at the spot you confirmed. Next, we check its sensor readings.':'Install the device at the spot you confirmed. Next, we check its solar panel.'}</p>
-  ${blk('todo','To do: tick each step when it’s done',T.map((t,j)=>`<button class="trow ${S.g.tasks[j]?'on':''}" data-a="task" data-j="${j}" aria-pressed="${!!S.g.tasks[j]}"><span class="ck">${S.g.tasks[j]?I.tick:''}</span><span><b>${j+1}. ${t[0]}</b><small>${t[1]}</small></span></button>`).join(''),`${T.filter((_,j)=>S.g.tasks[j]).length} of ${T.length}`)}`,
-  f:`<button class="btn" data-a="tasksok" ${all?'':'disabled'}>${flz?'Continue to sensor readings':'Continue to solar panel check'}</button>${all?'':'<p class="hint">Tick every step to continue.</p>'}`}}
+  ${blk('todo','To do: tick each step when it’s done',T.map((t,j)=>`<button class="trow ${S.g.tasks[j]?'on':''}" data-a="task" data-j="${j}" aria-pressed="${!!S.g.tasks[j]}"><span class="ck">${S.g.tasks[j]?I.tick:''}</span><span><b>${j+1}. ${t[0]}</b><small>${t[1]}</small></span></button>`).join(''),`${cnt} of ${T.length}`)}`,f}}
 
-function gSensors(){
-  const q=done();let data='',res='',okAll=false;
-  if(q&&!q.ok)res=noResp();
+function gSensors(d){
+  const q=done();let data='',res='',f='';
+  if(q&&!q.ok){res=noData();f=failFoot('No sensor data received')}
   if(q&&q.ok){
-    const r=evalSensors(...q.s);okAll=r.every(x=>x.ok);
+    const r=evalSensors(...q.s),okAll=r.every(x=>x.ok);
     const col=x=>x.ok?'var(--green)':'var(--red)';
     const svg=`<svg viewBox="0 0 56 300" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="22" width="56" height="278" rx="8" fill="var(--g50)"/><path d="M0 22h56" stroke="var(--g4)" stroke-width="2"/><rect x="23" y="0" width="10" height="290" rx="5" fill="var(--ink)"/>${r.map((x,j)=>`<circle cx="28" cy="${[70,165,260][j]}" r="10" fill="${col(x)}" stroke="var(--card)" stroke-width="3"/>`).join('')}</svg>`;
     const rows=r.map(x=>`<div class="sr"><div class="h"><b>${x.name}</b>${x.ok?'<span class="chip ok xs">Looks right</span>':'<span class="chip bad xs">Check</span>'}</div>
       <div class="val">${fmt(x.v)}</div><div class="ex">${x.lo!=null?`Expected ${fmt(x.lo)} – ${fmt(x.hi)}`:'Expected above 3,000'}</div>${x.ok?'':`<div class="why">${x.why}</div>`}</div>`).join('');
     data=blk('data','Device data: normalized readings',`<div class="probe">${svg}${rows}</div>`,`Received ${q.at}`);
-    if(okAll){res=ban('ok','Readings look right','All three sensors report sensible values. The installation is successful.');setRes('sensors','ok',`Top ${fmt(r[0].v)} · Middle ${fmt(r[1].v)} · Deep ${fmt(r[2].v)}`)}
-    else if(!r[0].ok&&r[1].ok&&r[2].ok)res=ban('warn','Top sensor needs a check','An unusual top reading often points to an installation issue near the surface. Check that the device is fully inserted with the shovel symbol level with the soil, and that the soil is in firm contact around it, then request again.');
-    else res=ban('warn','Some readings need a check','Check that the device is upright, fully inserted and in firm contact with the soil along its length, then request again.')}
+    const vals=`Top ${fmt(r[0].v)} · Middle ${fmt(r[1].v)} · Deep ${fmt(r[2].v)}`;
+    if(okAll){setRes('sensors','ok',vals);res=ban('ok','Readings look right','All three sensors report sensible values. The installation is successful.');f=`<button class="btn" data-a="next">${nextLabel()}</button>`}
+    else{res=!r[0].ok&&r[1].ok&&r[2].ok?ban('warn','Top sensor needs a check','An unusual top reading often points to an installation issue near the surface. Check that the device is fully inserted with the shovel symbol level with the soil, and that the soil is in firm contact around it, then send fresh data again.')
+      :ban('warn','Some readings need a check','Check that the device is upright, fully inserted and in firm contact with the soil along its length, then send fresh data again.');
+      f=failFoot(`Readings outside the expected range (${vals})`)}}
   return {b:`<p class="lead">We confirm the device sits well in the soil by checking its three soil sensors.</p>
   ${blk('info','What we check',`<ul class="ul"><li>Every reading is above 3,000.</li><li>From the deep sensor up, each sensor reads between 20% below and 10% above the sensor beneath it.</li></ul>`)}
-  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">With the device installed and watered, request new sensor readings.</p>${okAll?'':reqBtn('Request sensor readings')}`)}
-  ${data}${res}`,
-  f:okAll?'<button class="btn" data-a="sensok">Finish</button>':q?`<button class="btn ghost" data-a="support">Contact Technical Support</button>`:''}}
+  ${pressBlock('With the device installed and watered, send fresh data.')}${data}${res}${q&&q.ok?'<p class="note">Normalized values, the same ones shown in BackOffice.</p>':''}`,f}}
 
 function gSolar(){
-  const q=done();let data='',res='',ok=false;
-  if(q&&!q.ok)res=noResp();
-  if(q&&q.ok){const v=q.v;ok=v>=S.cfg.minSolar;
+  const q=done();let data='',res='',f='';
+  if(q&&!q.ok){res=noData();f=failFoot('No solar data received')}
+  if(q&&q.ok){const v=q.v,ok=v>=S.cfg.minSolar;
     data=blk('data','Device data',`<div class="sigv"><span class="v">${v.toFixed(1)}</span><span class="u">V solar voltage</span></div><p class="p14 g6" style="margin:4px 0 0">Expected at least ${S.cfg.minSolar.toFixed(1)} V in daylight</p>`,`Received ${q.at}`);
-    res=ok?ban('ok','The panel gets enough sun','The installation is complete at this spot.'):ban('warn','Not enough sunlight here','Make sure nothing shades the panel, like trees, buildings or poles, and that it faces the direction with the most sun. Move the device if needed, then request again.');
-    if(ok)setRes('solar','ok',`${v.toFixed(1)} V, enough sunlight`)}
+    if(ok){setRes('solar','ok',`${v.toFixed(1)} V, enough sunlight`);res=ban('ok','The panel gets enough sun',isLast()?'The installation is complete at this spot.':'The panel gets enough sunlight at this spot.');f=`<button class="btn" data-a="next">${nextLabel()}</button>`}
+    else{res=ban('warn','Not enough sunlight here','Make sure nothing shades the panel, like trees, buildings or poles, and that the panel side faces the sun. Move the device if needed, then send fresh data again.');f=failFoot(`${v.toFixed(1)} V, below ${S.cfg.minSolar.toFixed(1)} V`)}}
   return {b:`<p class="lead">The solar panel needs enough sunlight at this spot to keep the battery charged.</p>
-  ${blk('todo','To do',`<p class="p14 g6" style="margin:0 0 12px">With the device mounted and the panel facing the sun, request its solar voltage.</p>${ok?'':reqBtn('Request solar voltage')}`)}
-  ${data}${res}`,
-  f:ok?'<button class="btn" data-a="solok">Finish</button>':q?`<button class="btn ghost" data-a="support">Contact Technical Support</button>`:''}}
+  ${pressBlock('With the device mounted and the panel facing the sun, send fresh data.')}${data}${res}`,f}}
+
+function gPulse(){
+  const q=S.g.flow?done():null;let data='',res='',f='',ok=false;
+  if(q&&!q.ok)res=noData();
+  if(q&&q.ok){ok=q.p>0;
+    data=blk('data','Device data',`<div class="sigv"><span class="v">${q.p}</span><span class="u">pulses measured</span></div>`,`Received ${q.at}`);
+    res=ok?ban('ok','Pulse reading received','The device measures water flowing through the meter. You can turn the water off now.')
+      :ban('warn','No pulses measured','Let the water run a little longer and check that it passes through the meter, then hold the green button again.')}
+  const close=q?blk('todo','To do',`<p class="p14 g6" style="margin:0">${ok?'Close the water valve to stop the flow.':'Before you continue, close the water valve to stop the flow.'}</p><button class="confirm ${S.g.closed?'on':''}" data-a="closed" aria-pressed="${S.g.closed}"><span>The water is off</span><span class="ck">${S.g.closed?I.tick:''}</span></button>`):'';
+  if(q){
+    if(ok){setRes('pulse','ok',`${q.p} pulses measured`);f=`<button class="btn" data-a="next" ${S.g.closed?'':'disabled'}>Finish</button>${S.g.closed?'':'<p class="hint">Turn the water off and confirm to finish.</p>'}`}
+    else f=failFoot(q.ok?'No pulses measured':'No pulse data received',!S.g.closed)}
+  return {b:`<p class="lead">FlowMeter counts pulses from the water meter while water flows. We check that it measures a healthy pulse reading.</p>
+  ${blk('info','How FlowMeter measures',`<ul class="ul"><li>Without irrigation, it measures every 30 minutes.</li><li>Once water flows, it measures every 5 minutes.</li></ul>`)}
+  ${blk('todo','To do: open the water',`<p class="p14 g6" style="margin:0">Open the water valve and let some water flow through the meter.</p><button class="confirm ${S.g.flow?'on':''}" data-a="flow" aria-pressed="${S.g.flow}"><span>Water is flowing</span><span class="ck">${S.g.flow?I.tick:''}</span></button>`)}
+  ${S.g.flow?pressBlock('With water flowing, send fresh data.'):''}${data}${res}${close}`,f}}
 
 function gDone(d){
-  const st=d.inst.state;
-  const [t,lv,p]={verified:['Installation verified','ok','Everything checks out. The device is ready to monitor this field.'],approval:['Waiting for approval','bad','Technical Support has your request. Our Customer Success team will approve the installation once it’s checked.']}[st];
-  return {b:`<div style="text-align:center"><div class="big ${lv}">${I[lv].replace(/22/g,'32')}</div><h2 style="font-size:24px;line-height:32px">${t}</h2><p class="g6" style="margin:8px 0 8px">${p}</p></div>${summary(d.line,S.g.res)}`,
-  f:`<button class="btn" data-a="finish">Back to field</button>`}}
+  const h=d.hist[0],st=h.status;
+  const [t,lv,p]={verified:['Installation verified','ok','Every step checks out. The device is ready to monitor this field.'],
+    partial:['Partially verified','warn','The device is installed, but some steps couldn’t be verified. You chose to continue and took responsibility for them.'],
+    approval:['Waiting for approval','bad','The device check found an issue. Our Customer Success team needs to approve this installation.']}[st];
+  return {b:`<div style="text-align:center"><div class="big ${lv}" ${lv==='warn'?'style="background:var(--orangeBg);color:var(--orange)"':''}>${I[lv].replace(/22/g,'32')}</div><h2 style="font-size:24px;line-height:32px">${t}</h2><p class="g6" style="margin:8px 0 8px">${p}</p></div>${summary(d,h.res)}<p class="note" style="text-align:center">Saved to the device’s verification history.</p>`,
+  f:`<button class="btn" data-a="finish">Back to device</button>`}}
 
 // ---------- bottom sheets ----------
 function vSheet(){
   const s=S.sheet;if(!s)return'';
-  let h='',ic='',close=true;
+  let h='',ic='';
   if(s.t==='add'){
     h=`<h2>Add device</h2><p class="d">Enter the Production ID or Asset ID on the device label.</p>
     <form id="addf"><input class="inp" id="aid" value="${esc(s.v||'')}" placeholder="Enter device ID, e.g. DEMO-FS-123" autocomplete="off">
@@ -536,7 +578,7 @@ function vSheet(){
     <div class="demo"><span>Demo devices: each tap creates a new dummy ID</span>${Object.entries(MODELS).map(([k,c])=>`<button type="button" data-a="fill" data-m="${k}">${c.model}</button>`).join('')}</div>
     <div class="acts"><button class="btn" type="submit">Add</button></div></form>`}
   if(s.t==='confirm'){const c=MODELS[REG[s.v]];
-    h=`<h2>Is this your device?</h2><div class="dr" style="margin-top:12px;border:0"><span class="tile">${devIcon(c.line)}</span><span><span class="nm">${c.model}</span><br><span class="id">${short(s.v)}</span></span><span class="st" style="color:var(--green)">Active</span></div>
+    h=`<h2>Is this your device?</h2><div class="dr" style="margin-top:12px;border:0"><span class="tile">${devIcon(c.line)}</span><span><span class="nm">${c.model}</span><br><span class="id">${esc(s.v)}</span></span><span class="st" style="color:var(--green)">Active</span></div>
     <div class="acts"><button class="btn" data-a="confirm">Confirm</button><button class="btn ghost" data-a="close">Cancel</button></div>`}
   if(s.t==='field'){
     h=`<h2>Select field</h2><p class="d">Select the field you would like to connect your device with.</p>
@@ -546,21 +588,21 @@ function vSheet(){
     <div class="acts"><button class="btn" data-a="select" ${s.sel?'':'disabled'}>Select</button></div>`}
   if(s.t==='added'){const d=S.devices[s.i];
     ic=`<span class="big ok" style="margin:0;width:48px;height:48px">${I.ok}</span>`;
-    h=`<h2>${esc(d.model)} added</h2><p class="d">It’s now connected to Test NL Test PL. Installing it now? The guide takes you through each step and checks ${d.line==='flz'?'signal and sensor readings':'signal and sunlight'} so you know it’s set up right.</p>
+    h=`<h2>${esc(d.model)} added</h2><p class="d">It’s connected to Test NL Test PL and shows as <b style="font-weight:500;color:var(--ink)">Not verified</b>. Installation verification is optional: the guide takes you through each step and checks ${d.line==='flz'?'signal and sensor readings':d.line==='flw'?'signal, sunlight and pulse readings':'signal and sunlight'} on site.</p>
     <div class="acts"><button class="btn" data-a="guideNow">Start installation guide</button><button class="btn ghost" data-a="close">Later</button></div>
     <p class="note" style="text-align:center">You can start the guide anytime from the device page.</p>`}
   if(s.t==='support'){const d=G(),step=STEPNAME[gKey()];
     const msg=`Hello, I need help installing ${d.model} (Asset ID ${d.asset}) on the field Test NL Test PL. Guide step: ${step}.`;
     ic=`<span style="display:flex">${I.head.replace(/20/g,'28')}</span>`;
     h=`<h2>Contact Technical Support</h2><p class="d">Call us or send a WhatsApp message. Share the device details below so we can help faster.</p>
-    ${blk('info','Device details',`<p class="p14" style="margin:0">${esc(d.model)} · Asset ID ${esc(d.asset)}<br><span class="g6">Test NL Test PL · ${step}</span></p>`)}
+    <div class="blk info" style="margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--g50)"><p class="p14" style="margin:0">${esc(d.model)} · Asset ID ${esc(d.asset)}<br><span class="g6">Test NL Test PL · ${step}</span></p></div>
     <div class="acts"><button class="btn" data-a="call">${I.phone}Call Technical Support</button><button class="btn alt" data-a="wa">${I.wa}Message on WhatsApp</button></div>
-    ${s.opened?ban('ok',s.opened==='call'?'Opening your phone app':'Opening WhatsApp',s.opened==='call'?'In the app, this starts a call to Technical Support.':`In the app, WhatsApp opens with this message ready to send: “${esc(msg)}”`)+'<div class="acts" style="margin-top:12px"><button class="btn ghost" data-a="afterSupport">Done</button></div>':''}
+    ${s.opened?ban('ok',s.opened==='call'?'Opening your phone app':'Opening WhatsApp',s.opened==='call'?'In the app, this starts a call to Technical Support.':`In the app, WhatsApp opens with this message ready to send: “${esc(msg)}”`)+'<div class="acts" style="margin-top:12px"><button class="btn ghost" data-a="close">Done</button></div>':''}
     <p class="note">Prototype: the support number isn’t set yet, so nothing is dialled or sent.</p>`}
   if(s.t==='exit'){
-    h=`<h2>Leave the guide?</h2><p class="d">Your progress won’t be saved. Next time you’ll start from the beginning, because checks like signal strength only apply to the spot you tested.</p>
+    h=`<h2>Leave the guide?</h2><p class="d">Your progress won’t be saved and the device’s verification status won’t change. Next time you’ll start from the beginning, because checks like signal strength only apply to the spot you tested.</p>
     <div class="acts"><button class="btn" data-a="leave">Leave guide</button><button class="btn ghost" data-a="close">Continue guide</button></div>`}
-  return `<div class="shBg" data-a="bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${close?`<button class="ib s x" data-a="close" aria-label="Close">${I.x}</button>`:''}${ic?`<div class="ic">${ic}</div>`:''}${h}</div></div>`}
+  return `<div class="shBg" data-a="bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><button class="ib s x" data-a="close" aria-label="Close">${I.x}</button>${ic?`<div class="ic">${ic}</div>`:''}${h}</div></div>`}
 
 function render(){
   const sig=S.view+(S.g?S.g.i+gKey():''),sc=app.querySelector('.content')?.scrollTop||0,same=app.dataset.v===sig;
@@ -578,30 +620,31 @@ function render(){
 const A={
   add:()=>{S.sheet={t:'add',v:''};render();document.getElementById('aid')?.focus()},
   fill:e=>{let id;do{id=genId(e.dataset.m)}while(REG[id]||S.devices.some(d=>d.asset===id));REG[id]=e.dataset.m;S.sheet={t:'add',v:id};render()},
-  close:()=>{if(S.sheet?.t==='support'&&S.sheet.opened)return A.afterSupport();S.sheet=null;render()},
+  close:()=>{S.sheet=null;render()},
   bg:(e,ev)=>{if(ev.target===e)A.close()},
   confirm:()=>{S.sheet={t:'field',v:S.sheet.v,sel:false};render()},
   pick:()=>{S.sheet.sel=!S.sheet.sel;render()},
-  select:()=>{const v=S.sheet.v,mk=REG[v],c=MODELS[mk];S.devices.push({asset:v,mk,model:c.model,line:c.line,gen:c.gen,display:'D-'+rnd(),inst:{state:'none',res:{}}});save();S.sheet={t:'added',i:S.devices.length-1};render()},
+  select:()=>{const v=S.sheet.v,mk=REG[v],c=MODELS[mk];S.devices.push({asset:v,mk,model:c.model,line:c.line,gen:c.gen,display:'D-'+rnd(),hist:[]});save();S.sheet={t:'added',i:S.devices.length-1};render()},
   guideNow:()=>startGuide(S.sheet.i),
   dev:e=>{S.cur=+e.dataset.i;S.view='device';render()},
   home:()=>{S.view='field';render()},
   start:()=>startGuide(S.cur),
   exit:()=>{if(gKey()==='done')return A.finish();if(S.g.step===0)return A.leave();S.sheet={t:'exit'};render()},
-  leave:()=>{const d=G();clearTimeout(S.g.t);if(S.g.support&&d.inst.state!=='approval'){d.inst={state:'support',res:{...S.g.res}};save()}
-    S.sheet=null;S.view='device';S.cur=S.g.i;S.g=null;render()},
+  leave:()=>{clearTimeout(S.g.t);S.sheet=null;S.view='device';S.cur=S.g.i;S.g=null;render()},
   on:()=>{S.g.on=!S.g.on;render()},
-  next:()=>go(S.g.step+1),
-  req:()=>request(gKey()),
+  next:()=>{if(isLast())return finishRun();go(S.g.step+1)},
+  req:()=>waitForData(gKey()),
+  ack:()=>{S.g.ack=!S.g.ack;render()},
+  showack:()=>{S.g.showAck=true;render()},
+  force:e=>{setRes(gKey(),'warn','Continued without verification: '+e.dataset.r);A.next()},
+  forcebad:()=>{setRes('health','bad','Issue found. Continued without verification; Customer Success approval needed');A.next()},
   support:()=>{S.sheet={t:'support'};render()},
-  call:()=>{S.sheet.opened='call';S.g.support=true;render()},
-  wa:()=>{S.sheet.opened='wa';S.g.support=true;render()},
-  afterSupport:()=>{S.sheet=null;if(gKey()==='health'&&S.g.req?.defect)return finishRun('approval');render()},
-  sigok:()=>go(S.g.step+1),
+  call:()=>{S.sheet.opened='call';render()},
+  wa:()=>{S.sheet.opened='wa';render()},
   task:e=>{const j=+e.dataset.j;S.g.tasks[j]=!S.g.tasks[j];render()},
-  tasksok:()=>{setRes(gKey(),'ok','All steps done');go(S.g.step+1)},
-  sensok:()=>finishRun('verified'),
-  solok:()=>finishRun('verified'),
+  tasksok:()=>{setRes(gKey(),'ok','All steps done');A.next()},
+  flow:()=>{S.g.flow=!S.g.flow;if(!S.g.flow){clearTimeout(S.g.t);S.g.req=null}render()},
+  closed:()=>{S.g.closed=!S.g.closed;render()},
   finish:()=>{const i=S.g.i;S.g=null;S.view='device';S.cur=i;render()}
 };
 app.addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(!e||e.disabled)return;const f=A[e.dataset.a];if(f)f(e,ev)});
@@ -610,14 +653,15 @@ app.addEventListener('input',ev=>{if(ev.target.id==='aid'&&S.sheet){S.sheet.v=ev
 // ---------- test panel ----------
 function vPanel(){
   const s=S.sim,c=S.cfg,r=evalSensors(s.top,s.mid,s.deep);
-  return `<h2>Test panel</h2><p class="pl">Prototype only. Sets what the device returns the next time you tap a Request button in the guide.</p>
+  return `<h2>Test panel</h2><p class="pl">Prototype only. Sets what the device sends the next time you tap “I held the button” in the guide.</p>
   <fieldset><legend>Scenarios</legend><div class="presets">${PRESETS.map(p=>`<button data-p="${p[0]}" class="${S.preset===p[0]?'on':''}">${p[0]}</button>`).join('')}</div></fieldset>
+  <fieldset><legend>Data (all devices)</legend>
+   <label class="tog"><input type="checkbox" data-k="tx" ${s.tx?'checked':''}>Device sends data after the button is held</label></fieldset>
   <fieldset><legend>Device check (all devices)</legend>
    <div class="f"><label for="sd">Issue code in latest normal transmission</label><select id="sd" data-k="defect"><option value="">None</option>${DEFECTS.map(d=>`<option ${s.defect===d?'selected':''}>${d}</option>`).join('')}</select></div>
    <p class="rule">Logged data is excluded. Any of these codes sends the installer to Technical Support, and Customer Success must approve the installation. The code itself is never shown to them.</p></fieldset>
   <fieldset><legend>Signal (all devices)</legend>
    <div class="f"><label for="ss">Signal strength (dBm)</label><input type="number" id="ss" data-k="sig" value="${s.sig}" step="1"><input type="range" aria-label="Signal strength" data-k="sig" min="-120" max="-50" value="${s.sig}"></div>
-   <label class="tog"><input type="checkbox" data-k="tx" ${s.tx?'checked':''}>Device responds to data requests</label><label class="tog"><input type="checkbox" data-k="gps" ${s.gps?'checked':''}>GPS location available</label>
    <div class="f"><label for="ms">Minimum accepted signal</label><select id="ms" data-c="minSig">${[[-100,'Fair'],[-90,'Good'],[-80,'Very good']].map(([v,t])=>`<option value="${v}" ${c.minSig===v?'selected':''}>${t}</option>`).join('')}</select></div>
    <p class="rule">Now: <b>${sigName(s.sig)}</b>. Poor &lt; −100, Fair −100 to −90, Good −90 to −80, Very good −80 to −70, Excellent &gt; −70. The minimum is not in the spec yet; Good is the prototype default.</p></fieldset>
   <fieldset><legend>Soil sensors (FieldStation)</legend>
@@ -628,6 +672,9 @@ function vPanel(){
    <div class="f"><label for="sv">Solar voltage (V)</label><input type="number" id="sv" data-k="solar" value="${s.solar}" step="0.1"></div>
    <div class="f"><label for="mv">Minimum voltage</label><input type="number" id="mv" data-c="minSolar" value="${c.minSolar}" step="0.1"></div>
    <p class="rule">The spec gives no voltage threshold; 5.0 V is a placeholder. Set the agreed value before field tests.</p></fieldset>
+  <fieldset><legend>Pulse (FlowMeter)</legend>
+   <div class="f"><label for="sp">Pulses measured with water flowing</label><input type="number" id="sp" data-k="pulse" value="${s.pulse}" step="1" min="0"></div>
+   <p class="rule">Any pulse reading above 0 passes. 0 means no pulse was measured.</p></fieldset>
   <fieldset><legend>Reset</legend><div style="margin-top:10px"><button class="btn alt sm" id="reset">Remove devices and reset</button></div></fieldset>`}
 function renderPanel(){const a=document.activeElement?.id;panel.innerHTML=vPanel();if(a)document.getElementById(a)?.focus()}
 panel.addEventListener('click',ev=>{
